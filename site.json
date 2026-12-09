@@ -44,6 +44,19 @@
       "seoTitle": "Event Photography",
       "intro": "Event photography for parties, cultural events, school functions and corporate gatherings across New Jersey, NYC and the Seattle area."
     },
+    "02-mukilteo-diwali": {
+      "title": "Mukilteo Diwali",
+      "cover": "04.jpg",
+      "seoTitle": "Diwali Festival Photography",
+      "intro": "Mongia Media was the photography partner for the City of Mukilteo's first Diwali celebration in Washington, November 2026. Classical dance, lamp lighting, community leaders and families dressed for the festival.",
+      "alts": {
+        "01.jpg": "Guests at the Mukilteo Diwali celebration in Washington",
+        "02.jpg": "Dancers performing on stage at Mukilteo Diwali 2026",
+        "03.jpg": "Classical Indian dancer at the Mukilteo Diwali celebration",
+        "04.jpg": "Dancers with a lit diya on stage at Mukilteo Diwali",
+        "05.jpg": "Award presentation on stage at Mukilteo Diwali 2026"
+      }
+    },
     "04-graduation": {
       "title": "Graduation",
       "cover": "14.jpg",
