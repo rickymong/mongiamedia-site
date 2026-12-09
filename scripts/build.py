@@ -246,7 +246,7 @@ def home_page(site, galleries, strip):
 
   <section class="block" id="work">
     <div class="wrap">
-      <div class="sh"><h2>Work</h2><p>{len(galleries)} galleries, {total} photos. Open one to see the full set.</p></div>
+      <div class="sh"><h2>Work</h2></div>
       <div class="bento">{tiles}</div>
     </div>
   </section>
