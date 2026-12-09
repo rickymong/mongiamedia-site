@@ -47,3 +47,31 @@ document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click'
   const v = b.dataset.copy, done = () => { const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = 'Copied ' + v; document.body.append(t); setTimeout(() => t.remove(), 1800); };
   try { navigator.clipboard.writeText(v).then(done); } catch (e) {}
 }));
+
+// home page gallery tiles: crossfade through each gallery's photos every few seconds
+(() => {
+  const tiles = [...document.querySelectorAll('.tile[data-cycle]')]; if (reduce || !tiles.length) return;
+  const visible = new Set();
+  const io = new IntersectionObserver(es => es.forEach(en => en.isIntersecting ? visible.add(en.target) : visible.delete(en.target)), { threshold: 0.2 });
+  tiles.forEach((tile, n) => {
+    let list; try { list = JSON.parse(tile.dataset.cycle); } catch { return; }
+    if (!list || list.length < 2) return;
+    io.observe(tile);
+    let i = 0, busy = false;
+    const step = () => {
+      if (busy || document.hidden || !visible.has(tile)) return;
+      busy = true; i = (i + 1) % list.length;
+      const old = tile.querySelector('img'), img = new Image();
+      img.alt = old.alt; img.decoding = 'async'; img.className = 'fade';
+      img.onload = () => {
+        old.after(img);
+        requestAnimationFrame(() => requestAnimationFrame(() => img.classList.add('on')));
+        setTimeout(() => { old.remove(); img.className = ''; busy = false; }, 1300);
+      };
+      img.onerror = () => { busy = false; };
+      img.src = list[i];
+    };
+    // stagger tiles so they don't all change at once
+    setTimeout(() => setInterval(step, 4500), 1200 + n * 650);
+  });
+})();

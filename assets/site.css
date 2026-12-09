@@ -178,3 +178,5 @@ footer nav a:hover{color:var(--fg)}
 .faq details p{margin-top:10px;color:var(--fg-2);max-width:70ch}
 .nf{min-height:60vh;display:grid;align-content:center;gap:18px;padding-block:80px}
 .nf h1{font-size:clamp(2.4rem,1.4rem + 4vw,4.6rem);line-height:.95}
+.tile img.fade{opacity:0;transition:opacity 1.2s ease,transform 1s cubic-bezier(.2,.7,.2,1)}
+.tile img.fade.on{opacity:1}

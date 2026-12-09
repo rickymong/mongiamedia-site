@@ -197,14 +197,21 @@ def business_ld(site, galleries):
 
 # ---------- pages ----------
 
+def cycle(g):
+    """Photos a home-page tile fades through: the cover first, then the rest in gallery order."""
+    mids = ['/' + p['mid'] for p in g['photos']]
+    k = mids.index('/' + g['coverMid'])
+    return mids[k:] + mids[:k]
+
+
 def home_page(site, galleries, strip):
     s, c, seo = site, site['contact'], site['seo']
     url = s['url'].rstrip('/')
     total = sum(len(g['photos']) for g in galleries)
     cards = ''.join(f'<div class="card"><img src="/{e(p["thumb"])}" srcset="{srcset(p)}" sizes="(max-width: 700px) 100vw, 50vw" alt="{e(p["alt"])}" width="{p["tw"]}" height="{p["th"]}" loading="{"eager" if i < 6 else "lazy"}" decoding="async"></div>' for i, p in enumerate(strip))
     tiles = ''.join(
-        f'<a class="tile" href="/{g["id"]}/" data-gallery="{g["id"]}" aria-label="{e(g["title"])}, {len(g["photos"])} photos">'
-        f'<img src="/{e(g["cover"])}" alt="{e(g["coverAlt"])}" style="object-position:{e(g["coverPosition"])}" loading="{"eager" if i < 3 else "lazy"}" decoding="async">'
+        f'<a class="tile" href="/{g["id"]}/" data-gallery="{g["id"]}" data-cycle="{e(json.dumps(cycle(g)))}" aria-label="{e(g["title"])}, {len(g["photos"])} photos">'
+        f'<img src="/{e(g["coverMid"])}" alt="{e(g["coverAlt"])}" style="object-position:{e(g["coverPosition"])}" loading="{"eager" if i < 3 else "lazy"}" decoding="async">'
         f'<div class="lbl"><h3>{e(g["title"])}</h3><span class="count">{len(g["photos"])} photos</span></div></a>'
         for i, g in enumerate(galleries))
     svc = ''.join(f'<div class="sv"><h3>{e(v["title"])}</h3><p>{e(v["text"])}</p></div>' for v in s['services'])
@@ -365,7 +372,7 @@ def main():
         pos = meta.get('coverPosition', '50% 50%')
         share_image(cp['src'], os.path.join(OUT, 'assets', 'og', f'{gid}.jpg'), pos)
         galleries.append({'id': gid, 'title': title, 'seoTitle': seo_title, 'intro': meta.get('intro', ''),
-                          'cover': cp['full'], 'coverAlt': f'{seo_title} by Mongia Media', 'coverPosition': pos, 'photos': photos})
+                          'cover': cp['full'], 'coverMid': cp['mid'], 'coverAlt': f'{seo_title} by Mongia Media', 'coverPosition': pos, 'photos': photos})
 
     strip = [by_src[p] for p in site.get('hero', {}).get('strip', []) if p in by_src] or [p for g in galleries for p in g['photos'][:3]]
     first = galleries[0]
