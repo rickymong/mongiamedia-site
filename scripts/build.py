@@ -10,7 +10,7 @@ You never need to edit this file. It:
 Run locally with:  python scripts/build.py
 """
 import datetime, html, json, os, re, shutil, sys
-from PIL import Image, ImageOps
+from PIL import Image, ImageFilter, ImageOps
 try:  # lets you drop iPhone .HEIC photos straight in
     import pillow_heif
     pillow_heif.register_heif_opener()
@@ -21,7 +21,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, sys.argv[1] if len(sys.argv) > 1 else '_site')
 PHOTOS = os.path.join(ROOT, 'photos')
 EXT = ('.jpg', '.jpeg', '.png', '.webp', '.heic')
-FULL, THUMB = 1800, 760
+FULL, MID, THUMB = 2400, 1400, 760
 NEWTAB = ' target="_blank" rel="noopener"'
 e = lambda s: html.escape(str(s), quote=True)
 
@@ -35,6 +35,10 @@ def nice_title(folder):
     return re.sub(r'^\d+[-_ ]*', '', folder).replace('-', ' ').replace('_', ' ').strip().title()
 
 
+def srcset(p):
+    return e(f'/{p["thumb"]} {p["tw"]}w, /{p["mid"]} {p["mw"]}w, /{p["full"]} {p["w"]}w')
+
+
 def resize(src, dst, edge, quality):
     """Write a resized JPEG; skip if it is already up to date."""
     if os.path.exists(dst) and os.path.getmtime(dst) >= os.path.getmtime(src):
@@ -43,8 +47,13 @@ def resize(src, dst, edge, quality):
     os.makedirs(os.path.dirname(dst), exist_ok=True)
     with Image.open(src) as im:
         im = ImageOps.exif_transpose(im).convert('RGB')
+        before = im.size
         im.thumbnail((edge, edge), Image.LANCZOS)
-        im.save(dst, 'JPEG', quality=quality, optimize=True, progressive=True)
+        if im.size != before:
+            # light output sharpening for screen, like Lightroom's export setting
+            im = im.filter(ImageFilter.UnsharpMask(radius=0.6, percent=70, threshold=2))
+        # subsampling=0 keeps full color detail (reds and pinks go soft without it)
+        im.save(dst, 'JPEG', quality=quality, optimize=True, progressive=True, subsampling=0)
         return im.size
 
 
@@ -192,7 +201,7 @@ def home_page(site, galleries, strip):
     s, c, seo = site, site['contact'], site['seo']
     url = s['url'].rstrip('/')
     total = sum(len(g['photos']) for g in galleries)
-    cards = ''.join(f'<div class="card"><img src="/{e(p["thumb"])}" alt="{e(p["alt"])}" width="{p["tw"]}" height="{p["th"]}" loading="{"eager" if i < 6 else "lazy"}" decoding="async"></div>' for i, p in enumerate(strip))
+    cards = ''.join(f'<div class="card"><img src="/{e(p["thumb"])}" srcset="{srcset(p)}" sizes="(max-width: 700px) 100vw, 50vw" alt="{e(p["alt"])}" width="{p["tw"]}" height="{p["th"]}" loading="{"eager" if i < 6 else "lazy"}" decoding="async"></div>' for i, p in enumerate(strip))
     tiles = ''.join(
         f'<a class="tile" href="/{g["id"]}/" data-gallery="{g["id"]}" aria-label="{e(g["title"])}, {len(g["photos"])} photos">'
         f'<img src="/{e(g["cover"])}" alt="{e(g["coverAlt"])}" style="object-position:{e(g["coverPosition"])}" loading="{"eager" if i < 3 else "lazy"}" decoding="async">'
@@ -277,7 +286,7 @@ def gallery_page(site, galleries, k):
     prev, nxt = galleries[(k - 1) % n], galleries[(k + 1) % n]
     items = ''.join(
         f'<a href="/{e(p["full"])}" data-full="/{e(p["full"])}" aria-label="Open photo {i + 1} of {len(g["photos"])}">'
-        f'<img src="/{e(p["thumb"])}" alt="{e(p["alt"])}" width="{p["tw"]}" height="{p["th"]}" loading="{"eager" if i < 6 else "lazy"}" decoding="async"></a>'
+        f'<img src="/{e(p["thumb"])}" srcset="{srcset(p)}" sizes="(max-width: 700px) 100vw, 50vw" alt="{e(p["alt"])}" width="{p["tw"]}" height="{p["th"]}" loading="{"eager" if i < 6 else "lazy"}" decoding="async"></a>'
         for i, p in enumerate(g['photos']))
     title = f'{g["seoTitle"]} in NJ, NYC and Seattle | Mongia Media' if g['seoTitle'] not in ('More Work', 'Shot on iPhone') else f'{g["seoTitle"]} | Mongia Media'
     desc = g['intro'] or f'{g["title"]} by Mongia Media.'
@@ -344,10 +353,11 @@ def main():
         for i, f in enumerate(files):
             src = os.path.join(PHOTOS, folder, f)
             name = f'mongia-media-{gid}-{re.sub(r'[^a-z0-9]+', '-', os.path.splitext(f)[0].lower()).strip('-') or i + 1}.jpg'
-            w, h = resize(src, os.path.join(OUT, 'img', gid, name), FULL, 82)
-            tw, th = resize(src, os.path.join(OUT, 'img', gid, 'sm', name), THUMB, 76)
+            w, h = resize(src, os.path.join(OUT, 'img', gid, name), FULL, 88)
+            mw, mh = resize(src, os.path.join(OUT, 'img', gid, 'md', name), MID, 85)
+            tw, th = resize(src, os.path.join(OUT, 'img', gid, 'sm', name), THUMB, 84)
             alt = (meta.get('alts') or {}).get(f) or f'{seo_title} by Mongia Media, photo {i + 1} of {len(files)}'
-            p = {'full': f'img/{gid}/{name}', 'thumb': f'img/{gid}/sm/{name}', 'w': w, 'h': h, 'tw': tw, 'th': th, 'alt': alt, 'src': src}
+            p = {'full': f'img/{gid}/{name}', 'thumb': f'img/{gid}/sm/{name}', 'mid': f'img/{gid}/md/{name}', 'mw': mw, 'w': w, 'h': h, 'tw': tw, 'th': th, 'alt': alt, 'src': src}
             photos.append(p)
             by_src[f'{folder}/{f}'] = p
         cover = meta.get('cover') if meta.get('cover') in files else files[0]
