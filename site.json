@@ -465,7 +465,7 @@
         "title": "Real estate",
         "service": "Real estate photography",
         "link": "/real-estate-photography/",
-        "pitch": "HDR listing photos, walkthrough video and vertical reels for agents, homeowners and Airbnb hosts. Next-day delivery, MLS-ready files.",
+        "pitch": "HDR listing photos, aerial drone shots, walkthrough video and vertical reels for agents, homeowners and Airbnb hosts. Next-day delivery, MLS-ready files.",
         "packages": [
           {
             "name": "Listing Essentials",
@@ -489,20 +489,25 @@
             ]
           },
           {
-            "name": "Listing Premium",
-            "price": 445,
+            "name": "Luxury Listing",
+            "price": 595,
             "features": [
-              "Up to 4,500 sq ft",
-              "50 HDR photos",
-              "60 to 90 second walkthrough video",
-              "Vertical reel and 1 virtual twilight"
+              "Built for luxury and estate homes up to 6,000 sq ft",
+              "60 HDR photos, interior and exterior",
+              "Aerial drone photos of the home and grounds",
+              "Cinematic walkthrough video with aerials",
+              "Vertical reel and 2 virtual twilights"
             ]
           }
         ],
         "addons": [
           [
-            "Each extra 1,000 sq ft",
+            "Each extra 1,000 sq ft (all packages)",
             "$50"
+          ],
+          [
+            "Aerial drone photos",
+            "$125"
           ],
           [
             "Walkthrough video",
@@ -770,10 +775,9 @@
     ],
     "notes": [
       "Every package starts with a free planning call and comes with a private online gallery you can download from and share.",
-      "Travel is included within 40 miles of New Brunswick, NJ or Mukilteo, WA. That covers Central and North Jersey, New York City, Seattle, Everett and Bellevue. Farther out is $0.65 a mile, quoted up front.",
       "A 25% retainer holds your date. The balance is due on the day of the shoot.",
       "Personal packages include personal-use rights. Business packages include use in your own marketing and ads.",
-      "Prices are in US dollars, before any sales tax. Need something that isn't listed? Ask and I'll send a custom quote within 24 hours."
+      "Prices are in US dollars. Need something that isn't listed? Ask and I'll send a custom quote within 24 hours."
     ],
     "faq": [
       {
@@ -864,7 +868,7 @@
         },
         {
           "q": "Do you charge travel fees in New Jersey?",
-          "a": "Travel is included within 40 miles of New Brunswick, which covers Central and North Jersey and New York City. Farther out is quoted up front."
+          "a": "Central and North Jersey and New York City are all part of my regular area. For anywhere farther, ask and I will confirm before you book."
         },
         {
           "q": "Do you photograph Rutgers events and graduations?",
@@ -994,7 +998,7 @@
         },
         {
           "q": "Do you travel from Mukilteo to Seattle and the Eastside?",
-          "a": "Yes. Travel is included within 40 miles of Mukilteo, which covers Seattle, Bellevue, Redmond, Kirkland, Everett and most of Snohomish County."
+          "a": "Yes. Seattle, Bellevue, Redmond, Kirkland, Everett and the rest of Snohomish County are all part of my regular area."
         },
         {
           "q": "Do you photograph South Asian and cultural events in Washington?",
@@ -1005,10 +1009,10 @@
     {
       "slug": "real-estate-photography",
       "title": "Real Estate Photography in NJ and Seattle | Listings from $165 | Mongia Media",
-      "description": "HDR real estate photos, walkthrough video and listing reels for agents and Airbnb hosts in Central NJ and the Seattle area. Next-day delivery, from $165.",
+      "description": "HDR real estate photos, aerial drone shots and walkthrough video for agents and Airbnb hosts in Central NJ and Seattle. Luxury listings and next-day delivery, from $165.",
       "eyebrow": "For agents, homeowners and Airbnb hosts",
       "h1": "Real estate photography in New Jersey and Seattle",
-      "intro": "Bright, true-to-life HDR listing photos, walkthrough video and vertical reels that help listings stand out on Zillow, the MLS and Instagram. Flat pricing by square footage, next-day delivery and files sized for every platform.",
+      "intro": "Bright, true-to-life HDR listing photos, aerial drone shots, walkthrough video and vertical reels that help listings stand out on Zillow, the MLS and Instagram. Flat pricing by square footage, a dedicated luxury package, next-day delivery and files sized for every platform.",
       "photos": [],
       "services": [
         "real-estate"
@@ -1019,7 +1023,7 @@
           "h": "How a listing shoot works",
           "p": [
             "Book a time that fits your showing schedule. Most homes take about an hour to shoot. Photos are edited by hand, with straight verticals, clean windows and accurate color, and delivered the next day in MLS and full-size versions.",
-            "Need it to sell faster? Add a walkthrough video for the listing page, a vertical reel for social media, virtual staging for empty rooms or a virtual twilight exterior."
+            "Need it to sell faster? Add aerial drone photos, a walkthrough video for the listing page, a vertical reel for social media, virtual staging for empty rooms or a virtual twilight exterior. Luxury homes get the full treatment in one package."
           ]
         },
         {
@@ -1034,7 +1038,7 @@
       "faq": [
         {
           "q": "How much does real estate photography cost?",
-          "a": "Listing Essentials is $165 for up to 1,500 sq ft with 25 HDR photos. Listing Pro is $245 for up to 3,000 sq ft with 40 photos and a vertical reel. Larger homes add $50 per extra 1,000 sq ft."
+          "a": "Listing Essentials is $165 for up to 1,500 sq ft with 25 HDR photos. Listing Pro is $245 for up to 3,000 sq ft with 40 photos and a vertical reel. Luxury Listing is $595 with 60 photos, aerial drone shots and a cinematic walkthrough video."
         },
         {
           "q": "How fast are listing photos delivered?",
