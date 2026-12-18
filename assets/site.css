@@ -315,3 +315,6 @@ footer nav[aria-label="Areas"] a:hover{color:var(--fg)}
 .cf-status.ok{color:#7ed492}
 .cf-status.err{color:var(--focus)}
 .cf-status a{text-decoration:underline}
+.mmc-who{display:flex;align-items:center;gap:10px}
+.mmc-who img{width:34px;height:34px;border-radius:50%;background:#000;border:1px solid #2e2e31;object-fit:cover}
+.mmc-head span i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#3ecf6e;margin-right:6px;vertical-align:1px}

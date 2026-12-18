@@ -1,5 +1,13 @@
 // Small enhancements on top of pre-rendered pages: photo strip motion, photo viewer, copy buttons.
 const $ = s => document.querySelector(s);
+
+// date, time and timezone of a submission, in the visitor's own time and in Eastern time
+window.MM_STAMP = () => {
+  const d = new Date(); let tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+  const f = zone => { try { return d.toLocaleString('en-US', { timeZone: zone, weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }); } catch (e) { return d.toString(); } };
+  const off = -d.getTimezoneOffset(), sign = off >= 0 ? '+' : '-', h = String(Math.floor(Math.abs(off) / 60)).padStart(2, '0'), m = String(Math.abs(off) % 60).padStart(2, '0');
+  return { local: f(tz || undefined), timezone: `${tz || 'Unknown'} (UTC${sign}${h}:${m})`, eastern: f('America/New_York') };
+};
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // old #gallery links from the previous version of the site
@@ -125,6 +133,7 @@ document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click'
       const data = { name: val('name'), email: val('email'), phone: val('phone'), service: val('service'), budget: val('budget'),
         location: val('location'), date: val('date'), contactMethod: val('contactMethod'), heardFrom: val('heardFrom'),
         message: val('message'), page: location.href, source: 'Contact form' };
+      const ts = window.MM_STAMP(); data.submittedLocal = ts.local; data.timezone = ts.timezone; data.submittedEastern = ts.eastern;
       const fd = new FormData(); for (const [k, id] of Object.entries(F)) if (id && data[k] !== undefined) fd.append(id, data[k]);
       try {
         await fetch(form.action, { method: 'POST', mode: 'no-cors', body: fd });

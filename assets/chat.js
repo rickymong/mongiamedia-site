@@ -1,11 +1,15 @@
 // Mongia Media chat assistant. Answers common questions from the site's own data (window.MM_CHAT,
-// written by build.py from site.json) and collects quote requests. No outside AI service, no cost.
+// written by build.py from site.json) in a relaxed, texting style, and collects quote requests.
 (() => {
   const D = window.MM_CHAT; if (!D) return;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const money = n => '$' + Number(n).toLocaleString('en-US');
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const list = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+  const lc = s => s.charAt(0).toLowerCase() + s.slice(1);
   const track = (name, props) => { try { window.gtag && gtag('event', name, props); } catch (e) {} try { window.clarity && clarity('event', name); } catch (e) {}
-    try { window.amplitude && amplitude.track(name, props); } catch (e) {} try { window.fbq && fbq('track', name === 'chat_lead' ? 'Lead' : 'Contact'); } catch (e) {} };
+    try { window.amplitude && amplitude.track(name, props); } catch (e) {} try { window.fbq && name === 'chat_lead' && fbq('track', 'Lead'); } catch (e) {} };
+  const stamp = window.MM_STAMP;
 
   // ---------- UI ----------
   const root = document.createElement('div');
@@ -14,85 +18,122 @@
     <button class="mmc-fab" aria-label="Chat with Mongia Media" aria-expanded="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"/></svg><span>Questions? Chat</span></button>
     <div class="mmc-panel" role="dialog" aria-label="Mongia Media chat" hidden>
-      <div class="mmc-head"><div><b>Mongia Media</b><span>Usually replies in a few hours</span></div>
+      <div class="mmc-head"><div class="mmc-who"><img src="/assets/apple-touch-icon.png" alt="" width="34" height="34"><div><b>Mongia Media</b><span><i></i>Online now</span></div></div>
         <button class="mmc-x" aria-label="Close chat">&times;</button></div>
       <div class="mmc-log" aria-live="polite"></div>
       <div class="mmc-chips"></div>
-      <form class="mmc-form"><input type="text" placeholder="Type a question..." aria-label="Message" autocomplete="off"><button aria-label="Send">Send</button></form>
+      <form class="mmc-form"><input type="text" placeholder="Message..." aria-label="Message" autocomplete="off"><button aria-label="Send">Send</button></form>
     </div>`;
   document.body.append(root);
   const fab = root.querySelector('.mmc-fab'), panel = root.querySelector('.mmc-panel'), log = root.querySelector('.mmc-log'),
         chips = root.querySelector('.mmc-chips'), form = root.querySelector('.mmc-form'), input = form.querySelector('input');
   const transcript = [];
-  let started = false, mode = null, lead = {}, step = 0, answered = 0, offered = false;
+  let started = false, mode = null, lead = {}, step = 0, answered = 0, offered = false, first = '', busy = Promise.resolve();
 
   const scroll = () => { log.scrollTop = log.scrollHeight; };
-  const say = (html, who = 'bot') => {
-    const m = document.createElement('div'); m.className = 'mmc-msg ' + who; m.innerHTML = html; log.append(m);
-    transcript.push((who === 'bot' ? 'Bot: ' : 'Visitor: ') + m.textContent); scroll();
-  };
-  const botSay = (html, delay = 350) => new Promise(r => { const t = document.createElement('div'); t.className = 'mmc-msg bot typing'; t.innerHTML = '<i></i><i></i><i></i>'; log.append(t); scroll();
-    setTimeout(() => { t.remove(); say(html); r(); }, delay); });
-  const setChips = list => { chips.innerHTML = ''; list.forEach(([label, fn]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label;
-    b.onclick = () => { say(esc(label), 'me'); setChips([]); fn(); }; chips.append(b); }); };
-  const menu = () => setChips([['See pricing', pricingMenu], ['Get a quote', startLead], ['What do you shoot?', () => answer('services')],
-    ['Areas you cover', () => answer('areas')], ['Current deals', () => answer('promos')], ['Book a call', () => answer('book')]]);
+  const add = (html, who) => { const m = document.createElement('div'); m.className = 'mmc-msg ' + who; m.innerHTML = html; log.append(m);
+    transcript.push((who === 'bot' ? 'Assistant: ' : 'Visitor: ') + m.textContent); scroll(); };
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  // Sends one or more short messages, each after a "typing..." pause that scales with its length.
+  const bot = (...msgs) => (busy = busy.then(async () => {
+    for (const html of msgs.flat().filter(Boolean)) {
+      const len = html.replace(/<[^>]+>/g, '').length;
+      const t = document.createElement('div'); t.className = 'mmc-msg bot typing'; t.innerHTML = '<i></i><i></i><i></i>';
+      await wait(250 + Math.random() * 250); log.append(t); scroll();
+      await wait(Math.min(2600, 450 + len * 16 + Math.random() * 400));
+      t.remove(); add(html, 'bot');
+    }
+  }));
+  const me = text => add(esc(text), 'me');
+  const setChips = items => { chips.innerHTML = ''; items.forEach(([label, fn]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label;
+    b.onclick = () => { me(label); setChips([]); fn(); }; chips.append(b); }); };
+  const chipsAfter = items => busy.then(() => setChips(items));
+  const menu = () => chipsAfter([['Pricing', pricingMenu], ['Get a quote', startLead], ['What do you shoot?', () => answer('services')],
+    ['Where do you work?', () => answer('areas')], ['Any deals?', () => answer('promos')]]);
 
   const open = () => { panel.hidden = false; fab.setAttribute('aria-expanded', 'true'); root.classList.add('on');
     if (!started) { started = true; track('chat_open', { page: location.pathname });
-      botSay(`Hi! I'm the Mongia Media assistant. I can answer questions about pricing, packages, availability and what's included, or set you up with a quote from Rick. What can I help with?`, 200).then(menu); }
+      const hr = new Date().getHours(), hi = hr >= 5 && hr < 12 ? 'Good morning!' : hr < 18 ? 'Good afternoon!' : 'Hey there!';
+      bot(`${hi} Thanks for stopping by Mongia Media.`, `I'm the studio's assistant, so I can help with pricing, what's included and availability, or get Rick to send you a personal quote. What are you planning?`).then(menu); }
     setTimeout(() => input.focus(), 50); };
   const close = () => { panel.hidden = true; fab.setAttribute('aria-expanded', 'false'); root.classList.remove('on'); fab.focus(); };
   fab.onclick = () => panel.hidden ? open() : close();
   root.querySelector('.mmc-x').onclick = close;
   addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) close(); });
-  document.addEventListener('click', e => { const a = e.target.closest('[data-chat]'); if (a) { e.preventDefault(); open(); if (a.dataset.chat === 'quote') { say('Get a quote', 'me'); startLead(); } } });
 
   // ---------- knowledge ----------
   const cats = D.categories;
   const catWords = {
-    events: ['event', 'party', 'birthday', 'gala', 'corporate', 'conference', 'diwali', 'festival', 'celebration', 'anniversary', 'sweet 16', 'launch', 'quinceanera', 'bar mitzvah', 'baby shower'],
+    events: ['event', 'party', 'birthday', 'gala', 'corporate', 'conference', 'diwali', 'festival', 'celebration', 'anniversary', 'sweet 16', 'launch', 'quinceanera', 'bar mitzvah', 'bat mitzvah', 'baby shower', 'holi', 'eid'],
     concerts: ['concert', 'show', 'music', 'band', 'artist', 'dj', 'tour', 'performer', 'singer', 'rapper', 'gig'],
-    portraits: ['headshot', 'portrait', 'linkedin', 'profile pic', 'branding', 'team photo', 'corporate headshot', 'actor', 'model'],
+    portraits: ['headshot', 'portrait', 'linkedin', 'profile pic', 'branding', 'team photo', 'actor', 'model'],
     graduation: ['grad', 'graduation', 'senior', 'cap and gown', 'rutgers', 'commencement'],
     'real-estate': ['real estate', 'listing', 'realtor', 'house', 'home', 'property', 'airbnb', 'zillow', 'mls', 'drone', 'aerial', 'luxury', 'sq ft', 'square feet'],
-    social: ['social', 'content', 'instagram', 'tiktok', 'reel', 'reels', 'ugc', 'monthly', 'brand content', 'small business'],
-    product: ['product', 'food', 'menu', 'restaurant', 'ecommerce', 'e-commerce', 'shopify', 'amazon', 'etsy', 'catalog'],
-    weddings: ['wedding', 'engagement', 'proposal', 'elopement', 'courthouse', 'bride', 'groom', 'mehndi', 'sangeet', 'haldi', 'shaadi', 'reception'],
+    social: ['social', 'content', 'instagram', 'tiktok', 'reel', 'reels', 'ugc', 'monthly', 'small business'],
+    product: ['product', 'food', 'menu', 'restaurant', 'ecommerce', 'shopify', 'amazon', 'etsy', 'catalog'],
+    weddings: ['wedding', 'engagement', 'engaged', 'proposal', 'elopement', 'courthouse', 'bride', 'groom', 'mehndi', 'sangeet', 'haldi', 'shaadi', 'reception'],
     family: ['family', 'maternity', 'newborn', 'kids', 'couple', 'pet', 'dog', 'holiday card'],
   };
-  const findCat = t => { let best = null, n = 0; for (const [id, ws] of Object.entries(catWords)) { const k = ws.filter(w => t.includes(w)).length; if (k > n) { n = k; best = id; } } return best && cats.find(c => c.id === best); };
-  const catCard = c => {
-    const pk = c.packages.map(p => `<li><b>${esc(p.name)}</b> ${money(p.price)}${p.per ? ' ' + esc(p.per) : ''}<br><span>${esc(p.features.slice(0, 3).join(' · '))}</span></li>`).join('');
-    const ad = c.addons.slice(0, 4).map(a => `${esc(a[0])} (${esc(a[1])})`).join(', ');
-    return `<b>${esc(c.title)}</b><ul>${pk}</ul>${ad ? `<p class="mmc-sm">Popular add-ons: ${ad}.</p>` : ''}${c.note ? `<p class="mmc-sm">${esc(c.note)}</p>` : ''}<p class="mmc-sm"><a href="/pricing/#${c.id}">Full details</a></p>`;
+  const openers = {
+    events: ['Love it, events are a lot of fun to shoot.', 'Nice! Events are always a good time.'],
+    concerts: ['Oh nice, live music is one of the best things to shoot.', 'Love that. Shows are always a vibe.'],
+    portraits: ['Good call, a solid headshot goes a long way.', 'Nice, portraits are a great one.'],
+    graduation: ['Congrats to the grad!', 'Congrats! Grad photos are such a good one to have.'],
+    'real-estate': ['Got it, listing photos.', 'Nice, happy to help with the listing.'],
+    social: ['Love that, consistent content makes a huge difference.', 'Nice, content for the business.'],
+    product: ['Got it, product and food work.', 'Nice, good photos really help sell.'],
+    weddings: ['Congrats!! Weddings are some of our favorite days to cover.', 'Oh congrats! That\'s exciting.'],
+    family: ['Aw, love family sessions.', 'Family photos are always a good idea.'],
   };
-  const showCat = async c => { await botSay(catCard(c), 500); answered++; track('chat_answer', { topic: c.id });
-    setChips([['Get a quote for this', () => { lead.service = c.title; startLead(); }], ['Other services', pricingMenu], ['Ask something else', ask]]); };
-  const pricingMenu = () => botSay('Which kind of shoot?').then(() => setChips(cats.map(c => [`${c.title} (from ${money(c.from)})`, () => showCat(c)])));
-  const ask = () => botSay('Sure, type your question below.').then(() => { setChips([]); input.focus(); });
+  const findCat = t => { let best = null, n = 0; for (const [id, ws] of Object.entries(catWords)) { const k = ws.filter(w => t.includes(w)).length; if (k > n) { n = k; best = id; } } return best && cats.find(c => c.id === best); };
+  const pkgLine = p => `the ${p.name} at ${money(p.price)}${p.per ? ' ' + p.per : ''}, which gets you ${list(p.features.slice(0, 3).map(lc))}`;
+  const catTalk = c => {
+    const pk = c.packages, popular = pk.find(p => p.popular) || pk[1] || pk[0], others = pk.filter(p => p !== popular);
+    const lower = others.filter(p => p.price < popular.price && !p.per), higher = others.filter(p => p.price > popular.price && !p.per);
+    const msgs = [pick(openers[c.id] || ['Got it.'])];
+    msgs.push(`Most people go with ${pkgLine(popular)}.`);
+    const rest = [];
+    if (lower.length) rest.push(`If you want something lighter, there's ${pkgLine(lower[0])}.`);
+    if (higher.length) rest.push(`And if you want the full experience, there's ${pkgLine(higher[higher.length - 1])}.`);
+    if (rest.length) msgs.push(rest.join(' '));
+    const per = pk.find(p => p.per && p !== popular); if (per) msgs.push(`There's also ${pkgLine(per)}.`);
+    if (c.note) msgs.push(c.note);
+    msgs.push(`You can see everything, add-ons included, <a href="/pricing/#${c.id}">on the pricing page</a>.`);
+    return msgs;
+  };
+  const showCat = async c => { answered++; track('chat_answer', { topic: c.id });
+    await bot(catTalk(c), pick(['Want me to get you a quote for your date?', 'Should I have Rick put a quote together for you?', 'Want me to check availability for you?']));
+    chipsAfter([['Yes, get me a quote', () => { lead.service = c.title; startLead(); }], ['Other services', pricingMenu], ['I have a question', ask]]); };
+  const pricingMenu = () => { bot(pick(['Sure! What kind of shoot is it?', 'Happy to help. What are you looking to get shot?'])); chipsAfter(cats.map(c => [c.title, () => showCat(c)])); };
+  const ask = () => { bot(pick(['Of course, ask away.', 'Sure, what\'s on your mind?', 'Go for it.'])).then(() => input.focus()); };
 
   const A = {
-    services: () => `Rick shoots ${cats.map(c => c.title.toLowerCase()).join(', ')}. Photo, video or both, edited and delivered in a private online gallery.`,
-    experience: () => `${esc(D.experience)}`,
-    areas: () => `${esc(D.areas)} Prices are the same everywhere.`,
-    turnaround: () => `Real estate photos arrive the next day. Headshots take about 3 days, and portraits, events and graduations about 5. Most event packages include previews within 24 hours, and rush delivery is available.`,
-    booking: () => `A 25% retainer holds your date, and the rest is due on the shoot day. The easiest first step is a free 30 minute planning call, or I can take your details and Rick will reach out.`,
-    book: () => `You can <a href="${esc(D.booking)}" target="_blank" rel="noopener">pick a time for a free 30 minute call here</a>. Or I can grab your details and Rick will text or email you.`,
-    promos: () => D.promotions.length ? 'Current deals:<ul>' + D.promotions.map(p => `<li>${esc(p)}</li>`).join('') + '</ul>' : 'No special deals running right now, but the packages are already priced below most local studios.',
-    video: () => `Yes. Rick shoots video too: highlight films, recap reels for Instagram and TikTok, walkthrough videos for listings and concert recaps. The Full Story event package covers photo and video together.`,
-    contact: () => `You can reach Rick at <a href="mailto:${esc(D.email)}">${esc(D.email)}</a> or <a href="${esc(D.whatsappLink)}" target="_blank" rel="noopener">WhatsApp ${esc(D.phone)}</a>. Or leave your details here and he'll reach out.`,
-    rights: () => `Personal packages include personal-use rights, and business packages include use in your own marketing and ads. You get high-resolution downloads in a private online gallery.`,
-    raw: () => `Every package comes fully edited. Raw video footage is available as an add-on on event and social packages.`,
-    gear: () => `Rick shoots on a Canon full-frame mirrorless setup with prime and zoom lenses, flash and wireless audio for video.`,
-    cancel: () => `If plans change, let Rick know as early as possible and he'll work with you to reschedule. Details are covered on your planning call.`,
-    price: () => `Packages start at $149 for headshots, family and grad minis, $165 for real estate, $350 for concerts and $375 for events. Which kind of shoot are you planning?`,
-    hello: () => `Hi! What are you planning? I can share pricing for any kind of shoot or set you up with a quote.`,
-    thanks: () => `Anytime! Anything else I can help with?`,
-    human: () => `I'll pass you to Rick directly. Let me grab your details so he can reach out personally.`,
+    services: () => [`We cover a little bit of everything: ${list(cats.map(c => c.title.toLowerCase()))}.`, 'Photo, video or both, all edited and delivered in a private online gallery. Anything specific you have in mind?'],
+    experience: () => [D.experience, 'Want to see some of the work? The galleries are right on the home page.'],
+    areas: () => [D.areas, 'Pricing is the same everywhere too. Where\'s your shoot?'],
+    turnaround: () => ['Pretty quick! Real estate is next day, headshots take about 3 days, and most portraits, events and grads are about 5.', 'Most event packages also come with sneak peeks within 24 hours, and rush delivery is an option if you\'re on a deadline.'],
+    booking: () => ['A 25% retainer locks in your date, and the rest is due the day of the shoot.', 'Usually the easiest first step is a free 30 minute planning call.'],
+    book: () => [`For sure. You can grab a time for a free 30 minute call <a href="${esc(D.booking)}" target="_blank" rel="noopener">right here</a>.`, 'Or if it\'s easier, I can take your info and Rick will text or email you directly.'],
+    promos: () => D.promotions.length ? ['Yes! A few things right now:', D.promotions.join(' '), 'Want me to see what works best for you?'] : ['Nothing special running right now, but the packages are already priced below most local studios.'],
+    video: () => ['Yep, we do video too.', 'Highlight films, recap reels for Instagram and TikTok, listing walkthroughs and concert recaps. The Full Story event package covers photo and video together.'],
+    contact: () => [`Sure! Rick's email is <a href="mailto:${esc(D.email)}">${esc(D.email)}</a>, or you can text or WhatsApp <a href="${esc(D.whatsappLink)}" target="_blank" rel="noopener">${esc(D.phone)}</a>.`, 'Or leave your info here and he\'ll reach out.'],
+    rights: () => ['Personal packages come with personal-use rights, and business packages include use in your own marketing and ads.', 'Everything is delivered as high-res downloads.'],
+    raw: () => ['Everything comes fully edited, so you get the finished shots.', 'If you need raw video footage, that\'s available as an add-on for event and content packages.'],
+    gear: () => ['Rick shoots on a full-frame Canon mirrorless setup with prime and zoom lenses, off-camera flash and wireless mics for video.'],
+    cancel: () => ['Things come up, totally get it. Just let Rick know as early as you can and he\'ll work with you to reschedule.'],
+    price: () => ['Depends on the shoot! Headshots, family and grad minis start at $149, real estate at $165, concerts at $350 and events at $375.'],
+    hello: () => [pick(['Hey! How\'s it going?', 'Hi there!', 'Hey!']), 'What are you thinking of getting shot?'],
+    thanks: () => [pick(['Of course!', 'Anytime!', 'You got it!']), 'Anything else I can help with?'],
+    human: () => ['Totally, I\'ll get you connected with Rick.', 'Let me grab a couple details so he can reach out personally.'],
+    who: () => ['I\'m the Mongia Media assistant. I handle the quick questions and pass everything to Rick, who does the shoots and will follow up with you personally.'],
   };
+  const answer = async key => { answered++; track('chat_answer', { topic: key }); await bot(A[key]());
+    if (key === 'price') return pricingMenu();
+    if (answered >= 2 && !offered) { offered = true; await bot('By the way, want Rick to send you a personal quote? Only takes about 30 seconds.'); return chipsAfter([['Sure', startLead], ['Maybe later', menu]]); }
+    return menu(); };
   const rules = [
-    [/\b(hi|hey|hello|yo|sup|good (morning|afternoon|evening))\b/, 'hello'],
+    [/\b(are you (a )?(bot|real|human|ai|person)|who am i (talking|speaking)|is this (a )?(bot|real|rick))\b/, 'who'],
+    [/\b(hi|hey|hello|yo|sup|hiya|good (morning|afternoon|evening))\b/, 'hello'],
     [/\b(thank|thanks|thx|ty|appreciate)/, 'thanks'],
     [/(human|real person|talk to (rick|someone)|speak to|call me|text me)/, 'human'],
     [/(deal|discount|promo|coupon|offer|special|sale|student|cheaper)/, 'promos'],
@@ -117,75 +158,76 @@
     const c = findCat(t);
     if (wantsQuote) { if (c) lead.service = c.title; return startLead(); }
     let key = null; for (const [re, k] of rules) if (re.test(t)) { key = k; break; }
-    if (c && (!key || ['price', 'video', 'hello', 'book', 'booking'].includes(key))) {
-      if (key === 'video' && !['events', 'concerts', 'weddings'].includes(c.id)) { await botSay(A.video()); }
-      return showCat(c);
-    }
-    if (key === 'human') { await botSay(A.human()); return startLead(); }
-    if (key) { await botSay(A[key]()); answered++; track('chat_answer', { topic: key });
-      if (key === 'price') return pricingMenu();
-      if (answered >= 2 && !offered) { offered = true; await botSay('Want Rick to send you a personal quote? It takes about 30 seconds.'); return setChips([['Yes, get a quote', startLead], ['Not yet', menu]]); }
-      return menu(); }
+    if (c && (!key || ['price', 'video', 'hello', 'book', 'booking'].includes(key))) return showCat(c);
+    if (key === 'human') { await bot(A.human()); return startLead(true); }
+    if (key) return answer(key);
     track('chat_unanswered', { q: raw.slice(0, 100) });
-    await botSay(`Good question. I don't want to guess on that one, so let me pass it to Rick and he'll answer you personally.`);
-    lead.question = raw; return startLead();
+    await bot(pick(['Hmm, good question.', 'Ooh, good one.', 'That\'s a good question.']), 'I don\'t want to give you the wrong answer, so let me have Rick get back to you on that personally.');
+    lead.question = raw; return startLead(true);
   };
 
   // ---------- lead capture ----------
   const steps = [
-    ['name', 'What\'s your name?', v => v.length > 1, 'text'],
-    ['email', 'What\'s the best email to reach you?', v => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v), 'email'],
-    ['phone', 'And a phone number for a quick text? (Type "skip" if you\'d rather not.)', v => v.toLowerCase() === 'skip' || v.replace(/\D/g, '').length >= 10, 'tel'],
-    ['service', 'What kind of shoot is it?', v => v.length > 1, 'text'],
-    ['date', 'When is it? A date or rough timeframe is fine.', v => v.length > 1, 'text'],
-    ['location', 'Where will it be? City or venue.', v => v.length > 1, 'text'],
-    ['notes', 'Anything else Rick should know? Guest count, budget, ideas. (Or type "no".)', v => v.length > 0, 'text'],
+    ['name', () => pick(['What\'s your name?', 'First off, what\'s your name?']), v => v.length > 1, 'text'],
+    ['email', () => `Nice to meet you${first ? ', ' + esc(first) : ''}! What's the best email to reach you?`, v => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v), 'email'],
+    ['phone', () => 'And a phone number? Rick usually sends a quick text. (Or just say "skip".)', v => /^skip$/i.test(v) || v.replace(/\D/g, '').length >= 10, 'tel'],
+    ['service', () => 'What kind of shoot is it?', v => v.length > 1, 'text'],
+    ['date', () => pick(['When are you thinking? A date or even just a month is fine.', 'Do you have a date in mind? Rough timing works too.']), v => v.length > 1, 'text'],
+    ['location', () => 'And where will it be? City or venue is perfect.', v => v.length > 1, 'text'],
+    ['notes', () => 'Last one: anything else Rick should know? Guest count, budget, vibe, ideas. (Or "no" if that\'s it.)', v => v.length > 0, 'text'],
   ];
-  const startLead = async () => {
+  const acks = { email: ['Perfect.', 'Got it, thanks.', 'Great.'], phone: ['Got it.', 'Awesome.', 'Thanks!'], service: ['Love it.', 'Nice.', 'Sounds good.'],
+                 date: ['Okay, noted.', 'Got it.', 'Perfect.'], location: ['Nice spot.', 'Got it.', 'Sounds great.'] };
+  const startLead = async (skipIntro) => {
     mode = 'lead'; step = 0; track('chat_lead_start', { page: location.pathname });
-    await botSay('Great, a few quick questions and Rick will reach out personally.'); nextStep();
+    if (skipIntro !== true) await bot(pick(['Awesome, let\'s do it.', 'Sounds good!', 'For sure.']), 'Just a few quick questions so Rick can get back to you with a quote.');
+    nextStep();
   };
   const nextStep = async () => {
     while (step < steps.length && lead[steps[step][0]]) step++;
     if (step >= steps.length) return submitLead();
     const [key, q, , type] = steps[step];
-    input.type = type; await botSay(q);
-    if (key === 'service') setChips(cats.map(c => [c.title, () => { lead.service = c.title; step++; nextStep(); }]).concat([['Something else', () => { setChips([]); input.focus(); }]]));
-    else setChips([]);
+    input.type = type; await bot(q());
+    if (key === 'service') chipsAfter(cats.map(c => [c.title, () => { lead.service = c.title; step++; ackThen('service'); }]).concat([['Something else', () => { setChips([]); input.focus(); }]]));
     input.focus();
   };
+  const ackThen = async key => { if (acks[key] && Math.random() < 0.7) await bot(pick(acks[key])); nextStep(); };
   const takeLead = async v => {
     const [key, , ok] = steps[step];
-    if (!ok(v)) return botSay(key === 'email' ? 'Hmm, that email doesn\'t look right. Mind checking it?' : key === 'phone' ? 'Please enter a 10 digit number, or type "skip".' : 'Could you add a little more detail?');
-    lead[key] = key === 'phone' && v.toLowerCase() === 'skip' ? '' : v; step++; nextStep();
+    if (!ok(v)) return bot(key === 'email' ? 'Hmm, that email doesn\'t look quite right. Mind double-checking it?' : key === 'phone' ? 'Can you send a 10 digit number? Or just "skip" works.' : 'Could you add a little more detail?');
+    lead[key] = key === 'phone' && /^skip$/i.test(v) ? '' : v; step++;
+    if (key === 'name') { first = v.split(' ')[0]; first = first.charAt(0).toUpperCase() + first.slice(1); return nextStep(); }
+    ackThen(key);
   };
   const submitLead = async () => {
     mode = null; input.type = 'text'; setChips([]);
-    const L = D.lead, payload = { name: lead.name, email: lead.email, phone: lead.phone || '', service: lead.service, date: lead.date, location: lead.location,
-      notes: [lead.notes && !/^no\.?$/i.test(lead.notes) ? lead.notes : '', lead.question ? 'Question: ' + lead.question : ''].filter(Boolean).join(' | '),
-      page: location.href, transcript: transcript.join('\n').slice(-3500) };
+    const L = D.lead, ts = stamp(), payload = { name: lead.name, email: lead.email, phone: lead.phone || '', service: lead.service, date: lead.date, location: lead.location,
+      notes: [lead.notes && !/^(no|nope|nah|that'?s it)\.?$/i.test(lead.notes) ? lead.notes : '', lead.question ? 'Question: ' + lead.question : ''].filter(Boolean).join(' | '),
+      page: location.href, transcript: transcript.join('\n').slice(-3500), source: 'Chat', submittedLocal: ts.local, timezone: ts.timezone, submittedEastern: ts.eastern };
     let sent = false;
     if (L && L.action) {
-      const fd = new FormData(); for (const [k, id] of Object.entries(L.fields)) if (id) fd.append(id, payload[k] || '');
+      const fd = new FormData(); for (const [k, id] of Object.entries(L.fields)) if (id && payload[k] !== undefined) fd.append(id, payload[k]);
       try { await fetch(L.action, { method: 'POST', mode: 'no-cors', body: fd }); sent = true; } catch (e) {}
     }
     track('chat_lead', { service: payload.service, page: location.pathname });
     if (sent) {
-      await botSay(`Thanks ${esc(lead.name.split(' ')[0])}! Rick has your details and will reach out within a few hours. Want to lock in a time now? <a href="${esc(D.booking)}" target="_blank" rel="noopener">Pick a free planning call</a>.`);
+      await bot(`Perfect, thanks ${esc(first || 'so much')}! I just sent everything over to Rick.`, 'He usually gets back within a few hours, by text or email.',
+        `If you want to lock in a time to talk, you can also <a href="${esc(D.booking)}" target="_blank" rel="noopener">grab a free planning call here</a>.`);
     } else {
       const body = encodeURIComponent(Object.entries(payload).filter(([k]) => k !== 'transcript').map(([k, v]) => `${k}: ${v}`).join('\n'));
-      await botSay(`Almost done. <a href="mailto:${esc(D.email)}?subject=${encodeURIComponent('Quote request: ' + payload.service)}&body=${body}">Tap here to send your details to Rick</a>, or <a href="${esc(D.booking)}" target="_blank" rel="noopener">book a free call</a>.`);
+      await bot(`Almost done! <a href="mailto:${esc(D.email)}?subject=${encodeURIComponent('Quote request: ' + payload.service)}&body=${body}">Tap here to send your details to Rick</a>, or <a href="${esc(D.booking)}" target="_blank" rel="noopener">book a free call</a>.`);
     }
-    lead = {}; setChips([['Ask another question', ask], ['See pricing', pricingMenu]]);
+    lead = {}; chipsAfter([['Ask another question', ask], ['See pricing', pricingMenu]]);
   };
 
-  form.addEventListener('submit', e => { e.preventDefault(); const v = input.value.trim(); if (!v) return; input.value = ''; say(esc(v), 'me'); setChips([]);
+  form.addEventListener('submit', e => { e.preventDefault(); const v = input.value.trim(); if (!v) return; input.value = ''; me(v); setChips([]);
     if (mode === 'lead') takeLead(v); else route(v); });
 
   // gentle nudge on pricing and service pages after 25 seconds
-  if (/\/(pricing|.*-photographer|real-estate-photography|events|portraits|graduation|concerts)\//.test(location.pathname) && !(() => { try { return sessionStorage.getItem('mmc-nudge'); } catch (e) { return null; } })()) {
-    setTimeout(() => { if (started || !panel.hidden) return; try { sessionStorage.setItem('mmc-nudge', '1'); } catch (e) {} root.classList.add('nudge');
-      const n = document.createElement('div'); n.className = 'mmc-nudge'; n.innerHTML = 'Want a quick quote? Ask me anything.<button aria-label="Dismiss">&times;</button>';
+  const seen = () => { try { return sessionStorage.getItem('mmc-nudge'); } catch (e) { return null; } };
+  if (/\/(pricing|.*-photographer|real-estate-photography|events|portraits|graduation|concerts)\//.test(location.pathname) && !seen()) {
+    setTimeout(() => { if (started || !panel.hidden) return; try { sessionStorage.setItem('mmc-nudge', '1'); } catch (e) {}
+      const n = document.createElement('div'); n.className = 'mmc-nudge'; n.innerHTML = 'Hey! Any questions about pricing? Happy to help.<button aria-label="Dismiss">&times;</button>';
       n.onclick = e => { n.remove(); if (e.target.tagName !== 'BUTTON') open(); }; root.append(n); }, 25000);
   }
 })();
