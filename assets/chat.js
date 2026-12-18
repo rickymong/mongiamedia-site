@@ -10,6 +10,8 @@
   const track = (name, props) => { try { window.gtag && gtag('event', name, props); } catch (e) {} try { window.clarity && clarity('event', name); } catch (e) {}
     try { window.amplitude && amplitude.track(name, props); } catch (e) {} try { window.fbq && name === 'chat_lead' && fbq('track', 'Lead'); } catch (e) {} };
   const stamp = window.MM_STAMP;
+  const P = D.promo && Date.now() < new Date(D.promo.ends).getTime() ? D.promo : null;
+  const salePrice = n => P ? Math.round(n * (100 - P.percent) / 100) : n;
 
   // ---------- UI ----------
   const root = document.createElement('div');
@@ -86,11 +88,12 @@
     family: ['Aw, love family sessions.', 'Family photos are always a good idea.'],
   };
   const findCat = t => { let best = null, n = 0; for (const [id, ws] of Object.entries(catWords)) { const k = ws.filter(w => t.includes(w)).length; if (k > n) { n = k; best = id; } } return best && cats.find(c => c.id === best); };
-  const pkgLine = p => `the ${p.name} at ${money(p.price)}${p.per ? ' ' + p.per : ''}, which gets you ${list(p.features.slice(0, 3).map(lc))}`;
+  const pkgLine = p => `the ${p.name} at ${money(salePrice(p.price))}${p.per ? ' ' + p.per : ''}, which gets you ${list(p.features.slice(0, 3).map(lc))}`;
   const catTalk = c => {
     const pk = c.packages, popular = pk.find(p => p.popular) || pk[1] || pk[0], others = pk.filter(p => p !== popular);
     const lower = others.filter(p => p.price < popular.price && !p.per), higher = others.filter(p => p.price > popular.price && !p.per);
     const msgs = [pick(openers[c.id] || ['Got it.'])];
+    if (P) msgs.push(`Good timing too. Everything is ${P.percent}% off right now if you book by ${P.endsLabel}, and the shoot can be any date. These prices already include it.`);
     msgs.push(`Most people go with ${pkgLine(popular)}.`);
     const rest = [];
     if (lower.length) rest.push(`If you want something lighter, there's ${pkgLine(lower[0])}.`);
@@ -121,7 +124,8 @@
     raw: () => ['Everything comes fully edited, so you get the finished shots.', 'If you need raw video footage, that\'s available as an add-on for event and content packages.'],
     gear: () => ['Rick shoots on a full-frame Canon mirrorless setup with prime and zoom lenses, off-camera flash and wireless mics for video.'],
     cancel: () => ['Things come up, totally get it. Just let Rick know as early as you can and he\'ll work with you to reschedule.'],
-    price: () => ['Depends on the shoot! Headshots, family and grad minis start at $149, real estate at $165, concerts at $350 and events at $375.'],
+    price: () => P ? [`Depends on the shoot! And right now everything is ${P.percent}% off if you book by ${P.endsLabel}.`, `With that, headshots, family and grad minis start at ${money(salePrice(149))}, real estate at ${money(salePrice(165))}, concerts at ${money(salePrice(350))} and events at ${money(salePrice(375))}.`]
+      : ['Depends on the shoot! Headshots, family and grad minis start at $149, real estate at $165, concerts at $350 and events at $375.'],
     hello: () => [pick(['Hey! How\'s it going?', 'Hi there!', 'Hey!']), 'What are you thinking of getting shot?'],
     thanks: () => [pick(['Of course!', 'Anytime!', 'You got it!']), 'Anything else I can help with?'],
     human: () => ['Totally, I\'ll get you connected with Rick.', 'Let me grab a couple details so he can reach out personally.'],
@@ -136,7 +140,7 @@
     [/\b(hi|hey|hello|yo|sup|hiya|good (morning|afternoon|evening))\b/, 'hello'],
     [/\b(thank|thanks|thx|ty|appreciate)/, 'thanks'],
     [/(human|real person|talk to (rick|someone)|speak to|call me|text me)/, 'human'],
-    [/(deal|discount|promo|coupon|offer|special|sale|student|cheaper)/, 'promos'],
+    [/(deal|discount|promo|coupon|offer|special|sale|student|cheaper|holiday|black friday|christmas)/, 'promos'],
     [/(where|area|location|travel|come to|nyc|new york|jersey|seattle|washington|brooklyn|manhattan|bellevue|everett)/, 'areas'],
     [/(how long|turnaround|when will i get|deliver|delivery|how fast|rush|ready by)/, 'turnaround'],
     [/(deposit|retainer|pay|payment|venmo|zelle|cash app|card)/, 'booking'],
@@ -203,7 +207,7 @@
     mode = null; input.type = 'text'; setChips([]);
     const L = D.lead, ts = stamp(), payload = { name: lead.name, email: lead.email, phone: lead.phone || '', service: lead.service, date: lead.date, location: lead.location,
       notes: [lead.notes && !/^(no|nope|nah|that'?s it)\.?$/i.test(lead.notes) ? lead.notes : '', lead.question ? 'Question: ' + lead.question : ''].filter(Boolean).join(' | '),
-      page: location.href, transcript: transcript.join('\n').slice(-3500), source: 'Chat', submittedLocal: ts.local, timezone: ts.timezone, submittedEastern: ts.eastern };
+      page: location.href, transcript: transcript.join('\n').slice(-3500), source: P ? `Chat (Holiday ${P.percent}% off)` : 'Chat', submittedLocal: ts.local, timezone: ts.timezone, submittedEastern: ts.eastern };
     let sent = false;
     if (L && L.action) {
       const fd = new FormData(); for (const [k, id] of Object.entries(L.fields)) if (id && payload[k] !== undefined) fd.append(id, payload[k]);

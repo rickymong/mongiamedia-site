@@ -1145,5 +1145,22 @@
       "timezone": "entry.409836690",
       "submittedEastern": "entry.1224135573"
     }
+  },
+  "promo": {
+    "active": true,
+    "id": "holiday-2026",
+    "name": "Holiday Sale",
+    "percent": 20,
+    "ends": "2027-01-01T23:59:59-05:00",
+    "endsLabel": "January 1",
+    "sub": "Book any shoot by January 1 and get 20% off any package. The shoot itself can be on any date you want.",
+    "terms": [
+      "20% off every package, for every shoot type: events, concerts, portraits, graduation, real estate, social content, product, weddings and family.",
+      "Book by January 1, 2027 at 11:59 PM Eastern to lock in the discount.",
+      "Your shoot can be on any date, including later in 2027.",
+      "A 25% deposit confirms your booking. For this offer the deposit is non-refundable.",
+      "The remaining balance is due on the day of the shoot.",
+      "Can't be combined with other discounts."
+    ]
   }
 }

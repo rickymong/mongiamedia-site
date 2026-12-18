@@ -132,7 +132,7 @@ document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click'
       btn.disabled = true; btn.textContent = 'Sending...'; status.textContent = ''; status.className = 'cf-status';
       const data = { name: val('name'), email: val('email'), phone: val('phone'), service: val('service'), budget: val('budget'),
         location: val('location'), date: val('date'), contactMethod: val('contactMethod'), heardFrom: val('heardFrom'),
-        message: val('message'), page: location.href, source: 'Contact form' };
+        message: val('message'), page: location.href, source: 'Contact form' + (form.dataset.promo && !document.documentElement.classList.contains('promo-over') ? ' (' + form.dataset.promo + ')' : '') };
       const ts = window.MM_STAMP(); data.submittedLocal = ts.local; data.timezone = ts.timezone; data.submittedEastern = ts.eastern;
       const fd = new FormData(); for (const [k, id] of Object.entries(F)) if (id && data[k] !== undefined) fd.append(id, data[k]);
       try {
@@ -152,4 +152,54 @@ document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click'
       }
     });
   });
+})();
+
+// ---------- holiday promo: countdowns, pop-up, contact form tag ----------
+(() => {
+  const html = document.documentElement;
+  const modal = document.getElementById('promo-modal');
+  const endsAt = el => new Date(el.dataset.ends).getTime();
+  const anyEnd = document.querySelector('[data-ends]');
+  if (!anyEnd) return;
+  const ends = endsAt(anyEnd);
+  const over = () => Date.now() > ends;
+  if (over()) { html.classList.add('promo-over'); return; }
+  const parts = () => { let s = Math.max(0, Math.floor((ends - Date.now()) / 1000)); const d = Math.floor(s / 86400); s -= d * 86400;
+    const h = Math.floor(s / 3600); s -= h * 3600; const m = Math.floor(s / 60); return { d, h, m, s: s - m * 60 }; };
+  const tick = () => {
+    if (over()) { html.classList.add('promo-over'); if (modal) modal.hidden = true; return; }
+    const t = parts();
+    document.querySelectorAll('.pb-cd').forEach(el => { el.textContent = `Ends in ${t.d}d ${t.h}h ${t.m}m`; });
+    document.querySelectorAll('.pm-cd').forEach(el => { el.innerHTML = `Ends in <b>${t.d}</b>days <b>${t.h}</b>hrs <b>${t.m}</b>min`; });
+  };
+  tick(); setInterval(tick, 30000);
+  const track = (n, p) => { try { window.gtag && gtag('event', n, p); } catch (e) {} try { window.clarity && clarity('event', n); } catch (e) {} try { window.amplitude && amplitude.track(n, p); } catch (e) {} };
+
+  // tag contact form inquiries during the sale so they show up in the Sheet
+  const cf = document.getElementById('contact-form');
+  if (cf) {
+    cf.dataset.promo = 'Holiday 20% off';
+    if (/promo=/.test(location.search)) { const msg = cf.querySelector('[name=message]'); if (msg && !msg.value) msg.placeholder = 'Tell me about the shoot and the date you have in mind. Your holiday 20% off is already noted.'; }
+  }
+
+  // pop-up: once every 3 days per visitor, not on the contact page
+  if (!modal || /^\/contact\//.test(location.pathname)) return;
+  const key = 'mm-promo-' + modal.dataset.id;
+  let last = 0; try { last = +localStorage.getItem(key) || 0; } catch (e) {}
+  if (Date.now() - last < 3 * 864e5) return;
+  let prev = null;
+  const close = how => { modal.hidden = true; document.body.style.overflow = ''; try { localStorage.setItem(key, String(Date.now())); } catch (e) {}
+    track('promo_popup_close', { how }); if (prev) prev.focus(); };
+  const show = () => {
+    if (over() || document.querySelector('.mmc.on')) return;
+    prev = document.activeElement; modal.hidden = false; document.body.style.overflow = 'hidden';
+    modal.querySelector('.pm-card').focus({ preventScroll: true }); track('promo_popup_view', { page: location.pathname });
+  };
+  modal.addEventListener('click', ev => { if (ev.target === modal) close('backdrop'); });
+  modal.querySelector('.pm-x').addEventListener('click', () => close('x'));
+  modal.querySelectorAll('a').forEach(a => a.addEventListener('click', () => { try { localStorage.setItem(key, String(Date.now())); } catch (e) {} track('promo_popup_click', { to: a.getAttribute('href') }); }));
+  addEventListener('keydown', ev => { if (ev.key === 'Escape' && !modal.hidden) close('esc');
+    if (ev.key === 'Tab' && !modal.hidden) { const f = [...modal.querySelectorAll('a,button')]; const i = f.indexOf(document.activeElement);
+      if (ev.shiftKey && i <= 0) { ev.preventDefault(); f[f.length - 1].focus(); } else if (!ev.shiftKey && i === f.length - 1) { ev.preventDefault(); f[0].focus(); } } });
+  setTimeout(show, 3500);
 })();

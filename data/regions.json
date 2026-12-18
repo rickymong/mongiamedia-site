@@ -1,0 +1,657 @@
+[
+ {
+  "id": "central-nj",
+  "state": "NJ",
+  "name": "Central Jersey",
+  "c": [
+   40.47,
+   -74.4
+  ],
+  "focus": [
+   "graduation",
+   "events",
+   "portraits",
+   "real-estate"
+  ],
+  "blurb": "Central Jersey is home base. Most of my New Jersey shoots happen within a short drive of New Brunswick, so I know which parks get crowded on weekends, where the light is best in the evening, and which spots work when it rains.",
+  "spots": [
+   "Rutgers Gardens",
+   "Voorhees Mall and Old Queens at Rutgers",
+   "Johnson Park in Piscataway",
+   "Buccleuch Park",
+   "Roosevelt Park in Edison",
+   "Thompson Park in Monroe"
+  ]
+ },
+ {
+  "id": "somerset-hills",
+  "state": "NJ",
+  "name": "Somerset Hills and Hunterdon",
+  "c": [
+   40.62,
+   -74.66
+  ],
+  "focus": [
+   "family",
+   "portraits",
+   "weddings",
+   "real-estate"
+  ],
+  "blurb": "Somerset County gives you open fields, old stone barns and tree-lined downtowns, which makes it one of my favorite areas for family sessions and engagement photos.",
+  "spots": [
+   "Duke Farms",
+   "Natirar Park",
+   "Colonial Park Rose Garden",
+   "Lord Stirling Park",
+   "Main Street in Somerville"
+  ]
+ },
+ {
+  "id": "mercer",
+  "state": "NJ",
+  "name": "Princeton and Mercer County",
+  "c": [
+   40.3,
+   -74.68
+  ],
+  "focus": [
+   "graduation",
+   "portraits",
+   "family",
+   "events"
+  ],
+  "blurb": "Princeton and the rest of Mercer County are packed with classic architecture and big green spaces, so this area works for everything from senior portraits to corporate headshots.",
+  "spots": [
+   "Princeton University campus",
+   "Palmer Square",
+   "Marquand Park",
+   "Grounds For Sculpture in Hamilton",
+   "Mercer County Park"
+  ]
+ },
+ {
+  "id": "essex-union",
+  "state": "NJ",
+  "name": "Essex and Union County",
+  "c": [
+   40.72,
+   -74.27
+  ],
+  "focus": [
+   "events",
+   "portraits",
+   "family",
+   "real-estate"
+  ],
+  "blurb": "Essex and Union County have a little of everything: busy downtowns, historic neighborhoods and some of the best parks in the state, all about half an hour from New Brunswick.",
+  "spots": [
+   "Branch Brook Park during cherry blossom season",
+   "Reeves-Reed Arboretum in Summit",
+   "Presby Iris Gardens in Montclair",
+   "South Mountain Reservation",
+   "the Ironbound in Newark",
+   "downtown Westfield"
+  ]
+ },
+ {
+  "id": "hudson",
+  "state": "NJ",
+  "name": "the Hudson waterfront",
+  "c": [
+   40.73,
+   -74.06
+  ],
+  "focus": [
+   "portraits",
+   "events",
+   "social",
+   "real-estate"
+  ],
+  "blurb": "The Hudson waterfront has the best Manhattan skyline views anywhere, which is why couples, brands and creators keep booking shoots here.",
+  "spots": [
+   "Liberty State Park",
+   "Pier A Park in Hoboken",
+   "Hamilton Park in Jersey City",
+   "the Weehawken waterfront",
+   "Exchange Place",
+   "Castle Point at Stevens"
+  ]
+ },
+ {
+  "id": "bergen-passaic",
+  "state": "NJ",
+  "name": "Bergen and Passaic County",
+  "c": [
+   40.91,
+   -74.1
+  ],
+  "focus": [
+   "events",
+   "family",
+   "portraits",
+   "real-estate"
+  ],
+  "blurb": "North Jersey moves fast, with tons of events, busy small businesses and families who want photos that feel natural instead of stiff.",
+  "spots": [
+   "Paterson Great Falls",
+   "Van Saun County Park",
+   "Overpeck County Park",
+   "Fort Lee Historic Park by the George Washington Bridge",
+   "downtown Ridgewood"
+  ]
+ },
+ {
+  "id": "morris",
+  "state": "NJ",
+  "name": "Morris County",
+  "c": [
+   40.82,
+   -74.47
+  ],
+  "focus": [
+   "family",
+   "portraits",
+   "weddings",
+   "real-estate"
+  ],
+  "blurb": "Morris County has wooded trails, historic estates and a charming town green, so it's great for family photos, engagement sessions and listing shoots for bigger homes.",
+  "spots": [
+   "the Morristown Green",
+   "Frelinghuysen Arboretum",
+   "Jockey Hollow",
+   "Loantaka Brook Reservation",
+   "Drew University's forest campus"
+  ]
+ },
+ {
+  "id": "shore",
+  "state": "NJ",
+  "name": "the Jersey Shore",
+  "c": [
+   40.22,
+   -74.07
+  ],
+  "focus": [
+   "family",
+   "weddings",
+   "events",
+   "real-estate"
+  ],
+  "blurb": "The Shore is made for golden hour. Beach sessions, boardwalk engagement shoots and summer rental listings are the bulk of what I shoot here.",
+  "spots": [
+   "the Asbury Park boardwalk and Convention Hall",
+   "Sandy Hook",
+   "Pier Village in Long Branch",
+   "the Red Bank riverfront",
+   "Holmdel Park",
+   "Belmar beach"
+  ]
+ },
+ {
+  "id": "manhattan",
+  "state": "NY",
+  "name": "Manhattan",
+  "c": [
+   40.78,
+   -73.97
+  ],
+  "borough": "Manhattan",
+  "focus": [
+   "portraits",
+   "events",
+   "concerts",
+   "social"
+  ],
+  "blurb": "Manhattan is where a lot of my concert, event and brand work happens. I've shot events at Madison Square Garden, and I'm comfortable working fast in crowded, high-energy spaces.",
+  "spots": [
+   "Bethesda Terrace and Bow Bridge in Central Park",
+   "the High Line",
+   "Washington Square Park",
+   "Little Island",
+   "Grand Central Terminal",
+   "the West Village side streets"
+  ]
+ },
+ {
+  "id": "brooklyn",
+  "state": "NY",
+  "name": "Brooklyn",
+  "c": [
+   40.65,
+   -73.95
+  ],
+  "borough": "Brooklyn",
+  "focus": [
+   "portraits",
+   "social",
+   "events",
+   "family"
+  ],
+  "blurb": "Brooklyn has texture everywhere you look: brick walls, cobblestone streets, waterfront parks and skyline views. It's my go-to for creators, couples and brand content.",
+  "spots": [
+   "Washington Street in DUMBO",
+   "Brooklyn Bridge Park",
+   "Prospect Park",
+   "Brooklyn Botanic Garden",
+   "Domino Park in Williamsburg",
+   "the Coney Island boardwalk"
+  ]
+ },
+ {
+  "id": "queens",
+  "state": "NY",
+  "name": "Queens",
+  "c": [
+   40.72,
+   -73.82
+  ],
+  "borough": "Queens",
+  "focus": [
+   "events",
+   "family",
+   "portraits",
+   "graduation"
+  ],
+  "blurb": "Queens is huge and full of celebrations. Birthdays, cultural events, family milestones and graduations make up a lot of what I shoot here.",
+  "spots": [
+   "the Unisphere at Flushing Meadows",
+   "Gantry Plaza State Park",
+   "Astoria Park",
+   "Socrates Sculpture Park",
+   "Queens Botanical Garden",
+   "Rockaway Beach"
+  ]
+ },
+ {
+  "id": "bronx",
+  "state": "NY",
+  "name": "the Bronx",
+  "c": [
+   40.85,
+   -73.87
+  ],
+  "borough": "The Bronx",
+  "focus": [
+   "events",
+   "family",
+   "graduation",
+   "portraits"
+  ],
+  "blurb": "The Bronx has some of the most underrated photo spots in the city, from botanical gardens to riverside estates with Hudson views.",
+  "spots": [
+   "the New York Botanical Garden",
+   "Wave Hill",
+   "Arthur Avenue",
+   "Orchard Beach in Pelham Bay Park",
+   "Van Cortlandt Park"
+  ]
+ },
+ {
+  "id": "staten-island",
+  "state": "NY",
+  "name": "Staten Island",
+  "c": [
+   40.58,
+   -74.15
+  ],
+  "borough": "Staten Island",
+  "focus": [
+   "family",
+   "events",
+   "portraits",
+   "real-estate"
+  ],
+  "blurb": "Staten Island is close to Central Jersey, so it's an easy trip for family sessions, events and listings.",
+  "spots": [
+   "Snug Harbor Cultural Center",
+   "the Staten Island Ferry with skyline views",
+   "Conference House Park",
+   "the South Beach boardwalk",
+   "Clove Lakes Park"
+  ]
+ },
+ {
+  "id": "westchester",
+  "state": "NY",
+  "name": "Westchester",
+  "c": [
+   41.0,
+   -73.79
+  ],
+  "focus": [
+   "family",
+   "weddings",
+   "events",
+   "real-estate"
+  ],
+  "blurb": "Westchester has river views, historic estates and quiet neighborhoods, which makes it great for family portraits, engagements and home listings.",
+  "spots": [
+   "Untermyer Gardens in Yonkers",
+   "Lyndhurst in Tarrytown",
+   "Rye Playland boardwalk",
+   "Glen Island Park",
+   "Rockefeller State Park Preserve"
+  ]
+ },
+ {
+  "id": "rockland",
+  "state": "NY",
+  "name": "Rockland County",
+  "c": [
+   41.12,
+   -74.03
+  ],
+  "focus": [
+   "family",
+   "portraits",
+   "events",
+   "real-estate"
+  ],
+  "blurb": "Rockland County sits right across the Hudson from Westchester, with river towns and mountain views that look great in every season.",
+  "spots": [
+   "the Nyack waterfront",
+   "Rockland Lake State Park",
+   "Hook Mountain",
+   "Haverstraw Bay Park"
+  ]
+ },
+ {
+  "id": "nassau",
+  "state": "NY",
+  "name": "Nassau County",
+  "c": [
+   40.72,
+   -73.59
+  ],
+  "focus": [
+   "family",
+   "events",
+   "graduation",
+   "real-estate"
+  ],
+  "blurb": "Nassau County is all about family milestones, from sweet sixteens and graduations to beach portraits at sunset.",
+  "spots": [
+   "Planting Fields Arboretum",
+   "Old Westbury Gardens",
+   "Jones Beach",
+   "Eisenhower Park",
+   "the Long Beach boardwalk",
+   "Sands Point Preserve"
+  ]
+ },
+ {
+  "id": "suffolk",
+  "state": "NY",
+  "name": "western Suffolk County",
+  "c": [
+   40.8,
+   -73.3
+  ],
+  "focus": [
+   "family",
+   "weddings",
+   "events",
+   "real-estate"
+  ],
+  "blurb": "Western Suffolk gives you beaches, harbors and parks with a lot of space to work with, which makes for relaxed family and couples sessions.",
+  "spots": [
+   "Caumsett State Historic Park",
+   "Robert Moses State Park and the Fire Island Lighthouse",
+   "Heckscher Park in Huntington",
+   "Sunken Meadow State Park"
+  ]
+ },
+ {
+  "id": "fairfield",
+  "state": "CT",
+  "name": "Fairfield County",
+  "c": [
+   41.06,
+   -73.55
+  ],
+  "focus": [
+   "family",
+   "portraits",
+   "real-estate",
+   "events"
+  ],
+  "blurb": "Lower Fairfield County is an easy trip from the city, with harbors, beaches and big homes that photograph beautifully.",
+  "spots": [
+   "Greenwich Point Park",
+   "Cove Island Park in Stamford",
+   "Calf Pasture Beach in Norwalk",
+   "Mianus River Park"
+  ]
+ },
+ {
+  "id": "bucks",
+  "state": "PA",
+  "name": "Bucks County",
+  "c": [
+   40.15,
+   -74.88
+  ],
+  "focus": [
+   "family",
+   "weddings",
+   "portraits",
+   "real-estate"
+  ],
+  "blurb": "Lower Bucks County is right across the Delaware from Mercer County, with historic parks and river views that work well for families and couples.",
+  "spots": [
+   "Washington Crossing Historic Park",
+   "Tyler State Park",
+   "Core Creek Park",
+   "the Delaware River towpath"
+  ]
+ },
+ {
+  "id": "snohomish",
+  "state": "WA",
+  "name": "Snohomish County",
+  "c": [
+   47.9,
+   -122.25
+  ],
+  "focus": [
+   "events",
+   "family",
+   "real-estate",
+   "portraits"
+  ],
+  "blurb": "Snohomish County is home base on the West Coast. I'm based in Mukilteo, I was the photography partner for the City of Mukilteo's first Diwali celebration, and I know the waterfront spots around here really well.",
+  "spots": [
+   "Mukilteo Lighthouse Park",
+   "Brackett's Landing on the Edmonds waterfront",
+   "Jetty Island",
+   "Forest Park in Everett",
+   "Japanese Gulch",
+   "Mill Creek Town Center"
+  ]
+ },
+ {
+  "id": "north-sound",
+  "state": "WA",
+  "name": "the North Sound",
+  "c": [
+   48.25,
+   -122.2
+  ],
+  "focus": [
+   "family",
+   "real-estate",
+   "weddings",
+   "events"
+  ],
+  "blurb": "North of Everett the area opens up into farmland, lakes and water views, which is perfect for relaxed family sessions and rural property listings.",
+  "spots": [
+   "the Skagit Valley tulip fields in April",
+   "Kayak Point Park",
+   "the Lake Stevens waterfront",
+   "the Centennial Trail",
+   "Camano Island State Park"
+  ]
+ },
+ {
+  "id": "whidbey",
+  "state": "WA",
+  "name": "Whidbey Island",
+  "c": [
+   48.1,
+   -122.6
+  ],
+  "focus": [
+   "family",
+   "weddings",
+   "real-estate",
+   "portraits"
+  ],
+  "blurb": "Whidbey is a quick ferry ride from Mukilteo, and the bluffs and beaches make it one of the most scenic places to shoot in the state.",
+  "spots": [
+   "Deception Pass",
+   "the village of Langley",
+   "Ebey's Landing",
+   "Fort Casey",
+   "Double Bluff Beach"
+  ]
+ },
+ {
+  "id": "north-king",
+  "state": "WA",
+  "name": "North King County",
+  "c": [
+   47.76,
+   -122.29
+  ],
+  "focus": [
+   "family",
+   "graduation",
+   "real-estate",
+   "events"
+  ],
+  "blurb": "Shoreline, Bothell and the towns around the north end of Lake Washington sit right between my Mukilteo base and Seattle, so they're some of the easiest places for me to shoot.",
+  "spots": [
+   "Saint Edward State Park",
+   "Richmond Beach Saltwater Park",
+   "Bothell Landing",
+   "the Sammamish River Trail",
+   "Ballinger Park"
+  ]
+ },
+ {
+  "id": "eastside",
+  "state": "WA",
+  "name": "the Eastside",
+  "c": [
+   47.64,
+   -122.14
+  ],
+  "focus": [
+   "portraits",
+   "real-estate",
+   "family",
+   "events"
+  ],
+  "blurb": "The Eastside is busy with tech teams, new listings and families, so headshots, real estate and family sessions are what I shoot most here.",
+  "spots": [
+   "Marina Park on the Kirkland waterfront",
+   "Bellevue Downtown Park",
+   "Bellevue Botanical Garden",
+   "Juanita Bay Park",
+   "Marymoor Park",
+   "the Woodinville wine country"
+  ]
+ },
+ {
+  "id": "south-king",
+  "state": "WA",
+  "name": "South King County",
+  "c": [
+   47.4,
+   -122.26
+  ],
+  "focus": [
+   "events",
+   "family",
+   "graduation",
+   "real-estate"
+  ],
+  "blurb": "South King County is full of community events, big family celebrations and growing neighborhoods, from Renton down to Federal Way.",
+  "spots": [
+   "Gene Coulon Memorial Beach Park in Renton",
+   "the Des Moines Marina",
+   "Seahurst Park in Burien",
+   "Dash Point State Park",
+   "Lake Meridian Park"
+  ]
+ },
+ {
+  "id": "kitsap",
+  "state": "WA",
+  "name": "Kitsap County and Bainbridge",
+  "c": [
+   47.62,
+   -122.62
+  ],
+  "focus": [
+   "family",
+   "weddings",
+   "real-estate",
+   "portraits"
+  ],
+  "blurb": "Across the Sound, Kitsap and Bainbridge give you forests, harbors and ferry views of the Seattle skyline.",
+  "spots": [
+   "Bloedel Reserve",
+   "Fay Bainbridge Park",
+   "the Poulsbo waterfront",
+   "the Bremerton boardwalk",
+   "Point No Point Lighthouse"
+  ]
+ },
+ {
+  "id": "pierce",
+  "state": "WA",
+  "name": "Tacoma and Pierce County",
+  "c": [
+   47.22,
+   -122.42
+  ],
+  "focus": [
+   "events",
+   "family",
+   "portraits",
+   "real-estate"
+  ],
+  "blurb": "Tacoma and the rest of Pierce County have an artsy downtown, a big waterfront park and harbor towns that are fun to shoot in any season.",
+  "spots": [
+   "Point Defiance Park",
+   "the Chihuly Bridge of Glass",
+   "Wright Park",
+   "the Gig Harbor waterfront",
+   "the Thea Foss Waterway"
+  ]
+ },
+ {
+  "id": "olympic",
+  "state": "WA",
+  "name": "the North Olympic Peninsula",
+  "c": [
+   48.08,
+   -122.95
+  ],
+  "focus": [
+   "weddings",
+   "family",
+   "real-estate",
+   "portraits"
+  ],
+  "blurb": "Out past the ferries, Port Townsend and Sequim have Victorian downtowns, lavender farms and huge beaches with mountain views. It's a trip, but it's worth it for weddings, elopements and destination sessions.",
+  "spots": [
+   "Fort Worden",
+   "downtown Port Townsend",
+   "the Sequim lavender farms in July",
+   "Dungeness Spit",
+   "Point Wilson Lighthouse"
+  ]
+ }
+]

@@ -9,7 +9,7 @@ You never need to edit this file. It:
 
 Run locally with:  python scripts/build.py
 """
-import datetime, html, json, os, re, shutil, sys
+import datetime, hashlib, html, json, os, re, shutil, sys
 from PIL import Image, ImageFilter, ImageOps
 try:  # lets you drop iPhone .HEIC photos straight in
     import pillow_heif
@@ -174,6 +174,7 @@ def head(site, title, desc, path, image, extra_ld):
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="/assets/site.css?v={VERSION}">
 {ld}
+{promo_head(site)}
 {tracking_head(site)}
 </head>
 <body>
@@ -182,12 +183,13 @@ def head(site, title, desc, path, image, extra_ld):
 
 def topbar(site, home):
     p = '' if home else '/'
-    return f'''<header class="top"><div class="wrap">
+    return promo_bar(site) + f'''<header class="top"><div class="wrap">
   <a class="logo" href="/" aria-label="Mongia Media home"><img src="/assets/logo-white.svg" alt="Mongia Media" width="88" height="35"></a>
   <nav aria-label="Main">
     <a class="hide-sm" href="{p}#work">Work</a>
     <a class="hide-sm" href="{p}#services">Services</a>
     <a class="hide-sm" href="{p}#about">About</a>
+    <a class="hide-sm" href="/blog/">Blog</a>
     <a href="/pricing/">Pricing</a>
     {social_html(site['contact'])}
     <a class="btn light" href="{p}#book">Book a call</a>
@@ -201,10 +203,11 @@ def footer(site, home):
     return f'''<footer><div class="wrap">
   <img src="/assets/logo-white.svg" alt="Mongia Media" width="70" height="28" loading="lazy">
   <nav aria-label="Footer"><a href="{p}#work">Work</a><a href="/pricing/">Pricing</a><a href="{p}#about">About</a><a href="{p}#book">Book</a></nav>
-  <nav aria-label="Areas"><a href="/new-jersey-photographer/">New Jersey</a><a href="/new-york-city-photographer/">New York City</a><a href="/seattle-photographer/">Seattle</a><a href="/real-estate-photography/">Real estate</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a></nav>
+  <nav aria-label="Areas"><a href="/new-jersey-photographer/">New Jersey</a><a href="/new-york-city-photographer/">New York City</a><a href="/seattle-photographer/">Seattle</a><a href="/areas/">All areas</a><a href="/real-estate-photography/">Real estate</a><a href="/blog/">Blog</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a></nav>
   {social_html(site['contact'])}
   <span>{e(site['footer'])}</span>
 </div></footer>
+{promo_modal(site)}
 <script src="/assets/site.js?v={VERSION}" defer></script>
 {chat_tags(site)}
 </body>
@@ -262,7 +265,7 @@ def home_page(site, galleries, strip):
         for i, g in enumerate(galleries))
     cats = {c['id']: c for c in s.get('pricing', {}).get('categories', [])}
     svc = ''.join(f'<div class="sv"><h3>{e(v["title"])}</h3><div><p>{e(v["text"])}</p>'
-                  + (f'<a class="from" href="/pricing/#{v["pricing"]}">From {money(min(k["price"] for k in cats[v["pricing"]]["packages"] if not k.get("per")))}</a>' if v.get('pricing') in cats else '')
+                  + (f'<a class="from" href="/pricing/#{v["pricing"]}">{from_html(s, cats[v["pricing"]])}</a>' if v.get('pricing') in cats else '')
                   + '</div></div>' for v in s['services'])
     about = ''.join(f'<p>{e(p)}</p>' for p in s['about']['paragraphs'])
     rows = [('Email', c['email'], 'mailto:' + c['email'], c['email']), ('WhatsApp', c['whatsapp'], c['whatsappLink'], c['whatsapp']),
@@ -422,8 +425,15 @@ def pkg_cards(cat):
         per = f'<span class="per">{e(k["per"])}</span>' if k.get('per') else ''
         tag = '<span class="tag">Recommended</span>' if k.get('popular') else ''
         out += (f'<div class="pkg{" pop" if k.get("popular") else ""}"><div class="ph"><h3>{e(k["name"])}</h3>{tag}</div>'
-                f'<p class="pr">{money(k["price"])}{per}</p><ul>{feats}</ul></div>')
+                f'<p class="pr">{price_html(SITE, k["price"])}{per}</p>{save_html(k)}<ul>{feats}</ul></div>')
     return f'<div class="pkgs">{out}</div>'
+
+
+def save_html(k):
+    p = promo(SITE)
+    if not p:
+        return ''
+    return f'<p class="save">Holiday price. You save {money(k["price"] - sale(SITE, k["price"]))}{" " + e(k["per"]) if k.get("per") else ""}.</p>'
 
 
 def addons_html(cat):
@@ -479,7 +489,7 @@ def book_cta(site, heading="Let's plan your shoot."):
 def pricing_page(site):
     pr, url = site['pricing'], site['url'].rstrip('/')
     cats = pr['categories']
-    chips = ''.join(f'<a href="#{c["id"]}">{e(c["title"])} <span>from {money(starting(c))}</span></a>' for c in cats)
+    chips = ''.join(f'<a href="#{c["id"]}">{e(c["title"])} <span>from {price_html(site, starting(c))}</span></a>' for c in cats)
     secs = ''
     for c in cats:
         link = c.get('link') or (f'/{c["gallery"]}/' if c.get('gallery') else '')
@@ -496,6 +506,7 @@ def pricing_page(site):
   <div class="wrap">
     <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">Pricing</span></nav>
     <div class="p-top"><h1>Pricing and packages</h1><p class="g-intro">{e(pr['intro'])}</p></div>
+    {promo_section(site)}
     <nav class="chips" aria-label="Jump to a service">{chips}</nav>
     {secs}
     <section class="pcat" id="good-to-know"><div class="sh"><h2>Good to know</h2></div><ul class="notes">{notes}</ul></section>
@@ -522,7 +533,7 @@ def landing_page(site, pg, by_src):
         svc = f'<section class="lp-pk"><div class="sh"><h2>Packages</h2><p>Flat pricing by square footage.</p></div>{pkg_cards(c)}{addons_html(c)}{note}</section>'
     else:
         rows = ''.join(
-            f'<a class="lp-svc" href="/pricing/#{c["id"]}"><h3>{e(c["title"])}</h3><p>{e(c["pitch"])}</p><span>From {money(starting(c))}</span></a>'
+            f'<a class="lp-svc" href="/pricing/#{c["id"]}"><h3>{e(c["title"])}</h3><p>{e(c["pitch"])}</p><span>{from_html(site, c)}</span></a>'
             for c in (cats[i] for i in pg.get('services', []) if i in cats))
         svc = (f'<section class="lp-pk"><div class="sh"><h2>What I shoot here</h2><p>Flat-rate packages, same pricing everywhere I work.</p></div>'
                f'<div class="lp-svcs">{rows}</div><p class="more"><a class="btn line" href="/pricing/">See every package and add-on</a></p></section>')
@@ -583,7 +594,9 @@ def chat_tags(site):
     if not ch:
         return ''
     c, cats = site['contact'], site.get('pricing', {}).get('categories', [])
-    data = {'experience': ch['experience'], 'areas': ch['areas'], 'promotions': ch.get('promotions', []), 'lead': ch.get('lead'),
+    p = promo(site)
+    data = {'promo': {'id': p['id'], 'percent': p['percent'], 'ends': p['ends'], 'endsLabel': p['endsLabel']} if p else None,
+            'experience': ch['experience'], 'areas': ch['areas'], 'promotions': ([f"Holiday sale: {p['percent']}% off every package when you book by {p['endsLabel']}. Your shoot can be any date, with a non-refundable 25% deposit."] if p else []) + ch.get('promotions', []), 'lead': ch.get('lead'),
             'booking': c['booking'], 'email': c['email'], 'phone': c['whatsapp'], 'whatsappLink': c['whatsappLink'],
             'categories': [{'id': k['id'], 'title': k['title'], 'from': starting(k), 'packages': k['packages'], 'addons': k['addons'], 'note': k.get('note', '')} for k in cats]}
     js = json.dumps(data, ensure_ascii=False).replace('</', '<\\/')
@@ -599,6 +612,7 @@ def contact_form(site):
     return f'''<form class="cform" id="contact-form" action="{e(cf['action'])}" method="post" novalidate
       data-f='{e(json.dumps(f))}'>
       <div class="cf-head"><h3>{e(cf['heading'])}</h3><p>{e(cf['intro'])}</p></div>
+      {cf_promo(site)}
       <div class="cf-grid">
         <label><span class="lb">Name <b>*</b></span><input name="name" type="text" autocomplete="name" required></label>
         <label><span class="lb">Email <b>*</b></span><input name="email" type="email" autocomplete="email" required></label>
@@ -617,6 +631,14 @@ def contact_form(site):
     </form>'''
 
 
+def cf_promo(site):
+    p = promo(site)
+    if not p:
+        return ''
+    return (f'<p class="cf-promo" data-promo="{e(p["id"])}"><b>{e(p["name"])}:</b> {p["percent"]}% off is applied automatically to inquiries sent by {e(p["endsLabel"])}. '
+            f'Lock it in with a non-refundable 25% deposit, then shoot on any date.</p>')
+
+
 def contact_page(site):
     url = site['url'].rstrip('/')
     ld = [crumbs_ld(url, 'Contact', '/contact/'), {'@context': 'https://schema.org', '@type': 'ContactPage', 'url': url + '/contact/', 'about': {'@id': url + '/#business'}}]
@@ -628,11 +650,363 @@ def contact_page(site):
 </div></main>
 """ + footer(site, False)
 
+# ---------- holiday promo ----------
+
+def promo(site):
+    """The active promotion from site.json, or None once its end time has passed."""
+    p = site.get('promo')
+    if not p or not p.get('active'):
+        return None
+    ends = datetime.datetime.fromisoformat(p['ends'])
+    return p if datetime.datetime.now(datetime.timezone.utc) < ends else None
+
+
+def sale(site, n):
+    p = promo(site)
+    return round(n * (100 - p['percent']) / 100) if p else n
+
+
+def price_html(site, n):
+    """Regular price, or the struck-out price plus the sale price while a promo runs.
+    If the promo ends before the next rebuild, a class on <html> hides the sale price again."""
+    if not promo(site):
+        return money(n)
+    return f'<s class="was">{money(n)}</s><span class="now">{money(sale(site, n))}</span>'
+
+
+def from_html(site, c):
+    return 'From ' + price_html(site, starting(c))
+
+
+def promo_head(site):
+    p = promo(site)
+    if not p:
+        return ''
+    ends = int(datetime.datetime.fromisoformat(p['ends']).timestamp() * 1000)
+    return f'<script>if(Date.now()>{ends})document.documentElement.classList.add("promo-over")</script>'
+
+
+def promo_bar(site):
+    p = promo(site)
+    if not p:
+        return ''
+    return (f'<div class="promo-bar" role="region" aria-label="{e(p["name"])}"><div class="wrap">'
+            f'<span class="pb-tag">{e(p["name"])}</span><span class="pb-txt"><b>{p["percent"]}% off every shoot</b> when you book by {e(p["endsLabel"])}.'
+            f' <span class="hide-xs">Shoot any date you want.</span></span>'
+            f'<span class="pb-cd" data-ends="{e(p["ends"])}"></span><a class="pb-go" href="/pricing/#holiday">See sale prices</a></div></div>')
+
+
+def promo_terms(p):
+    return ''.join(f'<li>{e(t)}</li>' for t in p['terms'])
+
+
+def promo_modal(site):
+    p = promo(site)
+    if not p:
+        return ''
+    return f'''<div class="promo-modal" id="promo-modal" hidden data-id="{e(p['id'])}" data-ends="{e(p['ends'])}">
+  <div class="pm-card" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="pm-h">
+    <button class="pm-x" type="button" aria-label="Close">&times;</button>
+    <p class="pm-kicker">{e(p['name'])}</p>
+    <h2 id="pm-h"><span class="pm-big">{p['percent']}% off</span> every shoot</h2>
+    <p class="pm-sub">{e(p['sub'])}</p>
+    <ul class="pm-steps">
+      <li><b>1</b><span>Pick any package, any shoot type</span></li>
+      <li><b>2</b><span>Book by {e(p['endsLabel'])} with a 25% deposit</span></li>
+      <li><b>3</b><span>Shoot on any date you want</span></li>
+    </ul>
+    <p class="pm-cd" data-ends="{e(p['ends'])}"></p>
+    <div class="pm-acts"><a class="btn light pm-claim" href="/contact/?promo={e(p['id'])}#contact-form">Claim {p['percent']}% off</a><a class="btn line" href="/pricing/#holiday">See sale prices</a></div>
+    <p class="pm-fine">The 25% deposit is non-refundable. <a href="/pricing/#holiday">Full details</a></p>
+  </div>
+</div>'''
+
+
+def promo_section(site):
+    p = promo(site)
+    if not p:
+        return ''
+    return f'''<section class="promo-sec" id="holiday" aria-labelledby="ph-h">
+  <div class="ps-main"><p class="pm-kicker">{e(p['name'])}</p>
+    <h2 id="ph-h"><span class="pm-big">{p['percent']}% off</span> every package</h2>
+    <p class="pm-sub">{e(p['sub'])} Sale prices are already shown below.</p>
+    <p class="pm-cd" data-ends="{e(p['ends'])}"></p>
+    <div class="pm-acts"><a class="btn light" href="/contact/?promo={e(p['id'])}#contact-form">Claim {p['percent']}% off</a><a class="btn line" href="{e(site['contact']['booking'])}" target="_blank" rel="noopener">Book a free call</a></div></div>
+  <div class="ps-terms"><h3>How it works</h3><ul>{promo_terms(p)}</ul></div>
+</section>'''
+
+
+# ---------- blog ----------
+
+def md_inline(t):
+    t = e(t)
+    t = re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', t)
+    return re.sub(r'\[([^\]]+)\]\(([^)\s]+)\)', lambda m: f'<a href="{m.group(2)}"{NEWTAB if m.group(2).startswith("http") else ""}>{m.group(1)}</a>', t)
+
+
+def md(text):
+    out, para, items = [], [], []
+    def flush():
+        if para:
+            out.append(f'<p>{md_inline(" ".join(para))}</p>'); para.clear()
+        if items:
+            out.append('<ul>' + ''.join(f'<li>{md_inline(i)}</li>' for i in items) + '</ul>'); items.clear()
+    for line in text.splitlines():
+        s = line.strip()
+        if not s:
+            flush()
+        elif s.startswith('## '):
+            flush(); out.append(f'<h2>{md_inline(s[3:])}</h2>')
+        elif s.startswith('- '):
+            if para:
+                flush()
+            items.append(s[2:])
+        else:
+            para.append(s)
+    flush()
+    return '\n'.join(out)
+
+
+def load_posts():
+    posts = []
+    folder = os.path.join(ROOT, 'blog')
+    for f in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
+        if not f.endswith('.md'):
+            continue
+        raw = open(os.path.join(folder, f), encoding='utf-8').read()
+        meta_txt, body = raw.split('\n---\n', 1)
+        meta = dict(l.split(': ', 1) for l in meta_txt.strip().splitlines())
+        meta['slug'] = f[:-3]
+        meta['tags'] = [t.strip() for t in meta.get('tags', '').split(',') if t.strip()]
+        meta['html'] = md(body)
+        meta['words'] = len(re.findall(r'\w+', body))
+        posts.append(meta)
+    return sorted(posts, key=lambda p: (p['date'], p['title']), reverse=True)
+
+
+def nice_date(d):
+    return datetime.date.fromisoformat(d).strftime('%B %-d, %Y')
+
+
+def post_card(p, by_src):
+    img = by_src.get(p.get('cover', ''))
+    pic = (f'<img src="/{e(img["mid"])}" alt="" width="{img["mw"]}" height="{round(img["mw"] * img["th"] / img["tw"])}" loading="lazy" decoding="async">' if img else '')
+    return (f'<a class="post-card" href="/blog/{p["slug"]}/"><div class="pc-img">{pic}</div><div class="pc-body">'
+            f'<span class="pc-meta">{e(" · ".join(p["tags"][:2]))}</span><h3>{e(p["title"])}</h3><p>{e(p["description"])}</p>'
+            f'<span class="pc-more">Read the post</span></div></a>')
+
+
+def blog_index(site, posts, by_src):
+    url = site['url'].rstrip('/')
+    ld = [crumbs_ld(url, 'Blog', '/blog/'),
+          {'@context': 'https://schema.org', '@type': 'Blog', 'name': 'The Mongia Media Blog', 'url': url + '/blog/', 'publisher': {'@id': url + '/#business'},
+           'blogPost': [{'@type': 'BlogPosting', 'headline': p['title'], 'url': f'{url}/blog/{p["slug"]}/', 'datePublished': p['date']} for p in posts]}]
+    cards = ''.join(post_card(p, by_src) for p in posts)
+    return head(site, 'Blog | Photography, Video and Content Tips | Mongia Media',
+                'Stories and tips from photographer Rick Mongia on concerts, events, graduation photos, social media content and shooting on your phone.',
+                '/blog/', 'assets/og-home.jpg', ld) + topbar(site, False) + f'''
+<main id="landing"><div class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">Blog</span></nav>
+  <div class="p-top"><h1><span class="eyebrow">The Mongia Media blog</span>Stories, tips and behind the scenes</h1>
+    <p class="g-intro">What I've learned shooting concerts, events, graduations and content for brands, plus practical tips you can use whether you hire me or not.</p></div>
+  <div class="posts">{cards}</div>
+</div>
+{book_cta(site, 'Have a shoot in mind?')}
+</main>
+''' + footer(site, False)
+
+
+def blog_post(site, p, posts, by_src):
+    url = site['url'].rstrip('/')
+    path = f'/blog/{p["slug"]}/'
+    img = by_src.get(p.get('cover', ''))
+    og = f'assets/og/blog-{p["slug"]}.jpg' if img else 'assets/og-home.jpg'
+    if img:
+        share_image(img['src'], os.path.join(OUT, og), '50% 40%')
+    cover = (f'<figure class="post-cover"><img src="/{e(img["full"])}" alt="{e(img["alt"])}" width="{img["w"]}" height="{img["h"]}" decoding="async"></figure>' if img else '')
+    more = [x for x in posts if x is not p][:3]
+    ld = [{'@context': 'https://schema.org', '@type': 'BlogPosting', 'headline': p['title'], 'description': p['description'],
+           'datePublished': p['date'], 'dateModified': p['date'], 'url': url + path, 'mainEntityOfPage': url + path,
+           'image': url + '/' + og, 'wordCount': p['words'], 'keywords': ', '.join(p['tags']),
+           'author': {'@type': 'Person', '@id': url + '/#rick', 'name': 'Rick Mongia', 'url': url + '/#about'},
+           'publisher': {'@id': url + '/#business'}},
+          {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
+              {'@type': 'ListItem', 'position': 1, 'name': 'Home', 'item': url + '/'},
+              {'@type': 'ListItem', 'position': 2, 'name': 'Blog', 'item': url + '/blog/'},
+              {'@type': 'ListItem', 'position': 3, 'name': p['title'], 'item': url + path}]}]
+    mins = max(2, round(p['words'] / 230))
+    return head(site, f'{p["title"]} | Mongia Media', p['description'], path, og, ld).replace(
+        '<meta property="og:type" content="website">', '<meta property="og:type" content="article">') + topbar(site, False) + f'''
+<main id="landing"><div class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/blog/">Blog</a><span aria-hidden="true">/</span><span aria-current="page">{e(p['title'])}</span></nav>
+  <article class="post">
+    <header class="post-head"><p class="post-meta">{e(" · ".join(p["tags"]))}</p><h1>{e(p['title'])}</h1>
+      <p class="post-by">By Rick Mongia · <time datetime="{e(p['date'])}">{nice_date(p['date'])}</time> · {mins} min read</p></header>
+    {cover}
+    <div class="post-body">{p['html']}</div>
+    <aside class="post-author"><img src="/assets/apple-touch-icon.png" alt="" width="56" height="56" loading="lazy"><div><b>Rick Mongia</b>
+      <p>Photographer and videographer behind Mongia Media, shooting events, concerts, portraits, graduations and real estate across New Jersey, New York City and the Seattle area.</p></div></aside>
+  </article>
+  <section class="post-more"><div class="sh"><h2>Keep reading</h2><a class="see" href="/blog/">All posts</a></div><div class="posts">{''.join(post_card(x, by_src) for x in more)}</div></section>
+</div>
+{book_cta(site)}
+</main>
+''' + footer(site, False)
+
+
+# ---------- city pages ----------
+
+STATE_NAMES = {'NJ': 'New Jersey', 'NY': 'New York', 'WA': 'Washington', 'CT': 'Connecticut', 'PA': 'Pennsylvania'}
+CAT_GALLERY = {'events': ['events', 'mukilteo-diwali'], 'concerts': ['concerts'], 'portraits': ['portraits'], 'graduation': ['graduation'],
+               'social': ['street', 'shot-on-iphone'], 'family': ['portraits', 'more-work'], 'weddings': ['portraits', 'events'],
+               'real-estate': ['more-work', 'street'], 'product': ['more-work', 'street']}
+
+
+def city_url(c):
+    return c.get('existing') or f'/photographer/{c["slug"]}/'
+
+
+def hpick(seed, items, k):
+    """Deterministic pick that differs from page to page, so neighbouring towns don't read the same."""
+    h = int(hashlib.md5(seed.encode()).hexdigest(), 16)
+    items = list(items)
+    out = []
+    while items and len(out) < k:
+        out.append(items.pop(h % len(items)))
+        h //= 7
+    return out
+
+
+def city_page(site, c, reg, near, cats, galleries_by_id, by_src):
+    url = site['url'].rstrip('/')
+    path = city_url(c)
+    name, st = c['name'], c['st']
+    place = f'{name}, {st}'
+    seed = c['slug']
+    focus = [cats[i] for i in reg['focus'] if i in cats]
+    others = [k for k in cats.values() if k not in focus and k['id'] != 'product']
+    shown = focus + others[:2]
+    lows = ', '.join(f'{k["title"].lower()} from {money(sale(site, starting(k)))}' for k in focus[:3])
+    home = c['base'] in ('New Brunswick', 'Mukilteo')
+    if c['miles'] <= 3:
+        how_far = 'right in my backyard' if home else f'just {max(1, c["miles"])} miles from {c["base"]}'
+    else:
+        how_far = f'about {c["miles"]} miles {c["dir"]} of {"my home base in " if home else ""}{c["base"]}'
+    svc_words = {'events': 'events', 'concerts': 'concerts', 'portraits': 'headshots', 'graduation': 'graduation photos', 'real-estate': 'real estate listings',
+                 'social': 'social media content', 'family': 'family sessions', 'weddings': 'weddings and engagements'}
+    fw = [svc_words[k['id']] for k in focus if k['id'] in svc_words]
+    intros = [
+        f"Looking for a photographer in {name}? I'm Rick, and I shoot {fw[0]}, {fw[1]}, {fw[2]} and more around {reg['name']}. {name} is {how_far}, so getting to you is easy.",
+        f"I'm Rick, the photographer and videographer behind Mongia Media. I cover {name} and the rest of {reg['name']} for {fw[0]}, {fw[1]} and {fw[2]}, with flat pricing and fast turnaround.",
+        f"Mongia Media photographs {fw[0]}, {fw[1]} and {fw[2]} in {name}, {STATE_NAMES[st]}. {name} is {how_far}, and booking starts with a free planning call.",
+    ]
+    intro = hpick(seed + 'i', intros, 1)[0]
+    pool = [p for gid in sum((CAT_GALLERY.get(k['id'], []) for k in focus), []) for p in galleries_by_id.get(gid, {}).get('photos', [])]
+    seen, photos = set(), []
+    for p in hpick(seed + 'p', pool, 8):
+        if p['full'] not in seen:
+            seen.add(p['full']); photos.append(p)
+    photos = photos[:3]
+    grid = '<div class="lp-grid">' + ''.join(
+        f'<img src="/{e(p["mid"])}" alt="{e(p["alt"])}" width="{p["mw"]}" height="{round(p["mw"] * p["th"] / p["tw"])}" loading="{"eager" if i < 2 else "lazy"}" decoding="async">'
+        for i, p in enumerate(photos)) + '</div>'
+    rows = ''.join(f'<a class="lp-svc" href="/pricing/#{k["id"]}"><h3>{e(k["title"])} in {e(name)}</h3><p>{e(k["pitch"])}</p><span>{from_html(site, k)}</span></a>' for k in shown)
+    svc = (f'<section class="lp-pk"><div class="sh"><h2>What I shoot in {e(name)}</h2><p>Same flat-rate packages everywhere I work. No surprise fees.</p></div>'
+           f'<div class="lp-svcs">{rows}</div><p class="more"><a class="btn line" href="/pricing/">See every package and add-on</a></p></section>')
+    spots = hpick(seed + 's', reg['spots'], min(4, len(reg['spots'])))
+    sec_area = (f'<section class="lp-sec"><h2>Shooting around {e(reg["name"])}</h2><p>{e(reg["blurb"])}</p>'
+                f'<p>A few spots I love for sessions near {e(name)}:</p><ul class="spots">' + ''.join(f'<li>{e(s)}</li>' for s in spots) + '</ul>'
+                f'<p>Prefer your home, office, venue or a place that means something to you? That works too.</p></section>')
+    if c.get('hoods'):
+        sec_near = (f'<section class="lp-sec"><h2>{e(name)} neighborhoods</h2><p>I shoot all over {e(name)}, including:</p><ul class="towns">'
+                    + ''.join(f'<li>{e(h)}</li>' for h in c['hoods']) + '</ul></section>')
+    else:
+        sec_near = (f'<section class="lp-sec"><h2>Nearby areas I cover</h2><p>Also booking shoots near {e(name)} in:</p><ul class="towns links">'
+                    + ''.join(f'<li><a href="{city_url(n)}">{e(n["name"])}, {n["st"]}</a></li>' for n in near) + '</ul>'
+                    f'<p><a href="/areas/">See every area I serve</a></p></section>')
+    p = promo(site)
+    faq = [
+        {'q': f'Do you photograph events and portraits in {place}?',
+         'a': f'Yes. {name} is part of my regular service area in {reg["name"]}. I shoot {", ".join(fw[:3])} and more here, on location at your home, office, venue or a favorite spot.'},
+        {'q': f'How much does a photographer cost in {name}?',
+         'a': f'My packages are flat-rate and the same everywhere I work: {lows}{" with the current holiday discount" if p else ""}. Every package is listed on the pricing page.'},
+        {'q': 'How fast will I get my photos?',
+         'a': 'Real estate photos are delivered the next day, headshots in about 3 days, and most portrait, event and graduation galleries in about 5 days. Event packages include sneak peeks within 24 hours.'},
+        {'q': f'How do I book a shoot in {name}?',
+         'a': 'Send an inquiry through the contact form or book a free 30-minute planning call. A 25% deposit holds your date and the balance is due on the day of the shoot.'},
+    ]
+    if p:
+        faq.insert(2, {'q': 'Is there a holiday discount right now?',
+                       'a': f'Yes. Every package is {p["percent"]}% off when you book by {p["endsLabel"]}. Your shoot can be on any date, and the 25% deposit for this offer is non-refundable.'})
+    title = f'Photographer in {place} | Mongia Media'
+    desc = f'Photographer and videographer serving {place}: {", ".join(fw[:3])} and more. Flat pricing, fast turnaround and a free planning call.'
+    region_name = reg['name'][0].upper() + reg['name'][1:]
+    ld = [{'@context': 'https://schema.org', '@type': 'Service', 'name': f'Photography and videography in {place}', 'serviceType': 'Photography',
+           'url': url + path, 'description': desc, 'provider': {'@id': url + '/#business'},
+           'areaServed': {'@type': 'City', 'name': name, 'containedInPlace': {'@type': 'State', 'name': STATE_NAMES[st]},
+                          'geo': {'@type': 'GeoCoordinates', 'latitude': c['lat'], 'longitude': c['lon']}},
+           'offers': {'@type': 'AggregateOffer', 'priceCurrency': 'USD', 'lowPrice': str(min(starting(k) for k in shown)),
+                      'highPrice': str(max(x['price'] for k in shown for x in k['packages'])), 'url': url + '/pricing/'}},
+          {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
+              {'@type': 'ListItem', 'position': 1, 'name': 'Home', 'item': url + '/'},
+              {'@type': 'ListItem', 'position': 2, 'name': 'Areas', 'item': url + '/areas/'},
+              {'@type': 'ListItem', 'position': 3, 'name': place, 'item': url + path}]},
+          faq_ld(faq)]
+    og = f'assets/og/{photos[0]["full"].split("/")[1]}.jpg' if photos else 'assets/og-home.jpg'
+    return head(site, title, desc, path, og, ld) + topbar(site, False) + f'''
+<main id="landing">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/areas/">Areas</a><span aria-hidden="true">/</span><span aria-current="page">{e(place)}</span></nav>
+    <div class="p-top"><h1><span class="eyebrow">{e(region_name)} photographer and videographer</span>Photographer in {e(place)}</h1><p class="g-intro">{e(intro)}</p>
+      <div class="acts"><a class="btn light" href="#book">Book a free planning call</a><a class="btn line" href="/pricing/">See pricing</a></div></div>
+    {grid}
+    {svc}
+    <div class="lp-body">{sec_area}{sec_near}</div>
+  </div>
+  {faq_block(faq)}
+  {book_cta(site, f"Let's plan your {name} shoot.")}
+</main>
+''' + footer(site, False)
+
+
+def areas_page(site, cities, regions):
+    url = site['url'].rstrip('/')
+    by_reg = {}
+    for c in cities:
+        by_reg.setdefault(c['region'], []).append(c)
+    blocks = ''
+    for st in ['NJ', 'NY', 'CT', 'PA', 'WA']:
+        regs = [r for r in regions if r['state'] == st and by_reg.get(r['id'])]
+        if not regs:
+            continue
+        blocks += f'<h2 class="ar-state">{STATE_NAMES[st]}</h2>'
+        for r in regs:
+            links = ''.join(f'<li><a href="{city_url(c)}">{e(c["name"])}</a></li>' for c in sorted(by_reg[r['id']], key=lambda c: c['name']))
+            rn = r['name'][0].upper() + r['name'][1:]
+            blocks += f'<section class="ar-reg" id="{r["id"]}"><h3>{e(rn)}</h3><ul class="towns links">{links}</ul></section>'
+    ld = [crumbs_ld(url, 'Areas', '/areas/'),
+          {'@context': 'https://schema.org', '@type': 'CollectionPage', 'name': 'Areas served by Mongia Media', 'url': url + '/areas/',
+           'about': {'@id': url + '/#business'}}]
+    return head(site, 'Areas Served | Photographer in NJ, NYC, Long Island and Seattle | Mongia Media',
+                f'Mongia Media photographs events, headshots, graduations, real estate and more in {len(cities)} cities and towns across New Jersey, New York, Connecticut, Pennsylvania and Washington.',
+                '/areas/', 'assets/og-home.jpg', ld) + topbar(site, False) + f'''
+<main id="landing"><div class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">Areas</span></nav>
+  <div class="p-top"><h1><span class="eyebrow">{len(cities)} cities and towns on two coasts</span>Areas I serve</h1>
+    <p class="g-intro">I'm based in New Brunswick, New Jersey and Mukilteo, Washington, and I shoot everywhere within about 40 miles of New Brunswick, Lower Manhattan, Mukilteo and Kirkland. Find your town below, or see the <a href="/new-jersey-photographer/">New Jersey</a>, <a href="/new-york-city-photographer/">New York City</a> and <a href="/seattle-photographer/">Seattle</a> pages.</p></div>
+  <div class="areas">{blocks}</div>
+</div>
+{book_cta(site)}
+</main>
+''' + footer(site, False)
+
+
 # ---------- build ----------
 
 def main():
-    global VERSION
+    global VERSION, SITE
     site = json.load(open(os.path.join(ROOT, 'site.json'), encoding='utf-8'))
+    SITE = site
     url = site['url'].rstrip('/')
     VERSION = datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%d%H%M')
     os.makedirs(OUT, exist_ok=True)
@@ -694,6 +1068,39 @@ def main():
         open(os.path.join(OUT, pg['slug'], 'index.html'), 'w', encoding='utf-8').write(landing_page(site, pg, by_src))
         extra.append((f'/{pg["slug"]}/', [by_src[f] for f in pg.get('photos', []) if f in by_src], '0.9'))
 
+    # blog
+    posts = load_posts()
+    if posts:
+        os.makedirs(os.path.join(OUT, 'blog'), exist_ok=True)
+        open(os.path.join(OUT, 'blog', 'index.html'), 'w', encoding='utf-8').write(blog_index(site, posts, by_src))
+        extra.append(('/blog/', [], '0.7'))
+        for p in posts:
+            os.makedirs(os.path.join(OUT, 'blog', p['slug']), exist_ok=True)
+            open(os.path.join(OUT, 'blog', p['slug'], 'index.html'), 'w', encoding='utf-8').write(blog_post(site, p, posts, by_src))
+            extra.append((f'/blog/{p["slug"]}/', [by_src[p['cover']]] if p.get('cover') in by_src else [], '0.7'))
+
+    # one page per city and town in the service area
+    cpath = os.path.join(ROOT, 'data', 'cities.json')
+    if os.path.exists(cpath):
+        cities = json.load(open(cpath, encoding='utf-8'))
+        regions = json.load(open(os.path.join(ROOT, 'data', 'regions.json'), encoding='utf-8'))
+        reg_by = {r['id']: r for r in regions}
+        cats = {c['id']: c for c in site.get('pricing', {}).get('categories', [])}
+        gal_by = {g['id']: g for g in galleries}
+        def dist(a, b):
+            return ((a['lat'] - b['lat']) ** 2 + ((a['lon'] - b['lon']) * 0.75) ** 2) ** 0.5
+        for c in cities:
+            if c.get('existing'):
+                continue
+            near = sorted((n for n in cities if n is not c and n['st'] in (c['st'], 'NJ', 'NY') and (n['st'] == 'WA') == (c['st'] == 'WA')), key=lambda n: dist(c, n))[:10]
+            out_dir = os.path.join(OUT, city_url(c).strip('/'))
+            os.makedirs(out_dir, exist_ok=True)
+            open(os.path.join(out_dir, 'index.html'), 'w', encoding='utf-8').write(city_page(site, c, reg_by[c['region']], near, cats, gal_by, by_src))
+            extra.append((city_url(c), [], '0.6'))
+        os.makedirs(os.path.join(OUT, 'areas'), exist_ok=True)
+        open(os.path.join(OUT, 'areas', 'index.html'), 'w', encoding='utf-8').write(areas_page(site, cities, regions))
+        extra.append(('/areas/', [], '0.7'))
+
     today = datetime.date.today().isoformat()
     def entry(loc, imgs, pri):
         im = ''.join(f'<image:image><image:loc>{e(url + "/" + p["full"])}</image:loc></image:image>' for p in imgs)
@@ -711,5 +1118,6 @@ def main():
 
 
 VERSION = ''
+SITE = {}
 if __name__ == '__main__':
     main()
