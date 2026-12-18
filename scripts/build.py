@@ -201,7 +201,7 @@ def footer(site, home):
     return f'''<footer><div class="wrap">
   <img src="/assets/logo-white.svg" alt="Mongia Media" width="70" height="28" loading="lazy">
   <nav aria-label="Footer"><a href="{p}#work">Work</a><a href="/pricing/">Pricing</a><a href="{p}#about">About</a><a href="{p}#book">Book</a></nav>
-  <nav aria-label="Areas"><a href="/new-jersey-photographer/">New Jersey</a><a href="/new-york-city-photographer/">New York City</a><a href="/seattle-photographer/">Seattle</a><a href="/real-estate-photography/">Real estate</a><a href="/privacy/">Privacy</a></nav>
+  <nav aria-label="Areas"><a href="/new-jersey-photographer/">New Jersey</a><a href="/new-york-city-photographer/">New York City</a><a href="/seattle-photographer/">Seattle</a><a href="/real-estate-photography/">Real estate</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a></nav>
   {social_html(site['contact'])}
   <span>{e(site['footer'])}</span>
 </div></footer>
@@ -331,6 +331,7 @@ def home_page(site, galleries, strip):
       </div>
       <div class="clist" aria-label="Contact details">{clist}</div>
     </div>
+    <div class="wrap">{contact_form(s)}</div>
   </section>
 </main>
 ''' + footer(s, True)
@@ -471,7 +472,8 @@ def book_cta(site, heading="Let's plan your shoot."):
         <div class="crow"><span class="k">Email</span><span class="v"><a href="mailto:{e(c['email'])}">{e(c['email'])}</a></span><span></span></div>
         <div class="crow"><span class="k">Phone</span><span class="v"><a href="tel:{e(tel)}">{e(c['whatsapp'])}</a></span><span></span></div>
         <div class="crow"><span class="k">Instagram</span><span class="v"><a href="https://www.instagram.com/{e(c['instagram'])}"{NEWTAB}>@{e(c['instagram'])}</a></span><span></span></div>
-      </div></div></section>'''
+      </div></div>
+      <div class="wrap">{contact_form(site)}</div></section>'''
 
 
 def pricing_page(site):
@@ -587,6 +589,45 @@ def chat_tags(site):
     js = json.dumps(data, ensure_ascii=False).replace('</', '<\\/')
     return f'<script>window.MM_CHAT={js};</script>\n<script src="/assets/chat.js?v={VERSION}" defer></script>'
 
+def contact_form(site):
+    cf = site.get('contactForm')
+    if not cf:
+        return ''
+    cats = [c['title'] for c in site.get('pricing', {}).get('categories', [])] + cf.get('extraServices', [])
+    opt = lambda xs: ''.join(f'<option>{e(x)}</option>' for x in xs)
+    f = cf['fields']
+    return f'''<form class="cform" id="contact-form" action="{e(cf['action'])}" method="post" novalidate
+      data-f='{e(json.dumps(f))}'>
+      <div class="cf-head"><h3>{e(cf['heading'])}</h3><p>{e(cf['intro'])}</p></div>
+      <div class="cf-grid">
+        <label><span class="lb">Name <b>*</b></span><input name="name" type="text" autocomplete="name" required></label>
+        <label><span class="lb">Email <b>*</b></span><input name="email" type="email" autocomplete="email" required></label>
+        <label><span class="lb">Phone number <b>*</b></span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" required></label>
+        <label><span class="lb">Service <b>*</b></span><span class="sel"><select name="service" required><option value="" selected disabled>Choose a service</option>{opt(cats)}</select></span></label>
+        <label><span class="lb">Budget <b>*</b></span><span class="sel"><select name="budget" required><option value="" selected disabled>Choose a range</option>{opt(cf['budgets'])}</select></span></label>
+        <label><span class="lb">Location <b>*</b></span><input name="location" type="text" placeholder="City, town or venue" required></label>
+        <label><span class="lb">Shoot date</span><input name="date" type="date"></label>
+        <label><span class="lb">Best way to reach you</span><span class="sel"><select name="contactMethod">{opt(cf['contactMethods'])}</select></span></label>
+        <label class="full"><span class="lb">How did you hear about Mongia Media?</span><span class="sel"><select name="heardFrom"><option value="" selected>Choose one</option>{opt(cf['sources'])}</select></span></label>
+        <label class="full"><span class="lb">Message <b>*</b></span><textarea name="message" rows="5" placeholder="Tell me about the shoot: occasion, number of people, ideas, anything that helps." required></textarea></label>
+        <label class="hp" aria-hidden="true">Leave this empty<input name="website" type="text" tabindex="-1" autocomplete="off"></label>
+      </div>
+      <div class="cf-foot"><button class="btn light" type="submit">Send inquiry</button><p class="cf-note">I reply within a few hours. Your info is only used to get back to you.</p></div>
+      <p class="cf-status" role="status" aria-live="polite"></p>
+    </form>'''
+
+
+def contact_page(site):
+    url = site['url'].rstrip('/')
+    ld = [crumbs_ld(url, 'Contact', '/contact/'), {'@context': 'https://schema.org', '@type': 'ContactPage', 'url': url + '/contact/', 'about': {'@id': url + '/#business'}}]
+    return head(site, 'Contact Mongia Media | Book a Photographer in NJ, NYC and Seattle', 'Send an inquiry for event, headshot, graduation, real estate, wedding or concert photography. Replies within a few hours.', '/contact/', 'assets/og-home.jpg', ld) + topbar(site, False) + f"""
+<main id="landing"><div class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">Contact</span></nav>
+  <div class="p-top"><h1>Contact</h1><p class="g-intro">Questions, quotes or bookings. Fill out the form and you'll hear back within a few hours, or call or text {e(site['contact']['whatsapp'])}.</p></div>
+  {contact_form(site)}
+</div></main>
+""" + footer(site, False)
+
 # ---------- build ----------
 
 def main():
@@ -639,12 +680,15 @@ def main():
         open(os.path.join(OUT, g['id'], 'index.html'), 'w', encoding='utf-8').write(gallery_page(site, galleries, k))
     open(os.path.join(OUT, '404.html'), 'w', encoding='utf-8').write(not_found(site))
     extra = []
+    os.makedirs(os.path.join(OUT, 'contact'), exist_ok=True)
+    open(os.path.join(OUT, 'contact', 'index.html'), 'w', encoding='utf-8').write(contact_page(site))
     os.makedirs(os.path.join(OUT, 'privacy'), exist_ok=True)
     open(os.path.join(OUT, 'privacy', 'index.html'), 'w', encoding='utf-8').write(privacy_page(site))
     if site.get('pricing'):
         os.makedirs(os.path.join(OUT, 'pricing'), exist_ok=True)
         open(os.path.join(OUT, 'pricing', 'index.html'), 'w', encoding='utf-8').write(pricing_page(site))
         extra.append(('/pricing/', [], '0.9'))
+        extra.append(('/contact/', [], '0.7'))
     for pg in site.get('pages', []):
         os.makedirs(os.path.join(OUT, pg['slug']), exist_ok=True)
         open(os.path.join(OUT, pg['slug'], 'index.html'), 'w', encoding='utf-8').write(landing_page(site, pg, by_src))

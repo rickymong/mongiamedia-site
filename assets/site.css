@@ -284,3 +284,34 @@ footer nav[aria-label="Areas"] a:hover{color:var(--fg)}
 .mmc.on .mmc-nudge{display:none}
 @media (max-width:520px){.mmc-fab span{display:none}.mmc-fab{width:52px;height:52px;padding:0;justify-content:center}
   .mmc-panel{right:0;bottom:0;width:100vw;height:100dvh;border-radius:0;border:0}}
+
+/* contact form */
+.cform{margin-top:clamp(40px,6vw,64px);padding:clamp(22px,3vw,36px);border:1px solid var(--line);border-radius:12px;background:var(--raised)}
+.cf-head h3{font-size:clamp(1.4rem,1.1rem + 1vw,1.9rem);letter-spacing:-.025em}
+.cf-head p{margin-top:8px;color:var(--fg-2);max-width:60ch}
+.cf-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 20px;margin-top:26px}
+.cf-grid .full{grid-column:1/-1}
+@media (max-width:700px){.cf-grid{grid-template-columns:1fr}}
+.cform label{display:grid;gap:7px;font-size:14px;color:var(--fg-2)}
+.cform label b{color:var(--focus);font-weight:500}
+.cform input,.cform select,.cform textarea{width:100%;font:inherit;font-size:16px;color:var(--fg);background:#000;border:1px solid #2e2e31;border-radius:8px;padding:12px 14px;transition:border-color .2s}
+.cform textarea{resize:vertical;min-height:120px}
+.cform input:focus,.cform select:focus,.cform textarea:focus{outline:none;border-color:var(--fg-2)}
+.cform input[type=date]{color-scheme:dark}
+.cform ::placeholder{color:var(--fg-3)}
+.cform .sel{position:relative;display:block}
+.cform .sel::after{content:"";position:absolute;right:16px;top:50%;width:7px;height:7px;border-right:1.6px solid var(--fg-2);border-bottom:1.6px solid var(--fg-2);transform:translateY(-70%) rotate(45deg);pointer-events:none}
+.cform select{appearance:none;-webkit-appearance:none;padding-right:40px;cursor:pointer}
+.cform select:invalid{color:var(--fg-3)}
+.cform select option{color:var(--fg);background:#111}
+.cform label.bad input,.cform label.bad select,.cform label.bad textarea{border-color:var(--focus)}
+.cform .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.cf-foot{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:24px}
+.cf-foot .btn{border:0;cursor:pointer;font-family:inherit}
+.cf-foot .btn:disabled{opacity:.6;cursor:default}
+.cf-note{font-size:13px;color:var(--fg-3)}
+.cf-status{margin-top:14px;font-size:15px}
+.cf-status:empty{display:none}
+.cf-status.ok{color:#7ed492}
+.cf-status.err{color:var(--focus)}
+.cf-status a{text-decoration:underline}

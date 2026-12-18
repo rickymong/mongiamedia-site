@@ -90,3 +90,10 @@ The chat bubble on every page answers questions using the pricing, areas and pro
 - `chat.experience`, `chat.areas`, `chat.promotions` hold the wording it uses. Add or remove deals in `promotions` anytime.
 - Every quote request goes to the "Mongia Media Website Leads" Google Form (mongiamediaco@gmail.com), lands in the "Mongia Media Leads" Google Sheet, and sends an email alert. The full chat transcript is included.
 - Questions the bot can't answer are logged as `chat_unanswered` events in Google Analytics and Clarity, so you can see what people ask and add answers.
+
+## Contact form
+
+The contact form is on the home page, at the bottom of every pricing and area page, and at mongiamedia.com/contact/.
+Required: name, email, phone, service, budget, location, message. Optional: shoot date, best way to reach you, how they heard about you.
+Submissions go to the same "Mongia Media Leads" Google Sheet as the chat (Source column says "Contact form") and trigger the same email alert.
+Edit the dropdown choices under `contactForm` in `site.json` (`budgets`, `contactMethods`, `sources`). Services come from the pricing categories automatically.

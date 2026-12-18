@@ -100,3 +100,47 @@ document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click'
   const c = document.querySelector('[data-copy]') && document.querySelectorAll('[data-copy]');
   c && c.forEach(b => b.addEventListener('click', () => send('contact_copy', { value_type: b.dataset.copy.includes('@') ? 'email' : 'phone', page: location.pathname })));
 })();
+
+// contact form: validates, then sends to the Mongia Media leads Google Form (Sheet + email alert)
+(() => {
+  document.querySelectorAll('form.cform').forEach(form => {
+    const status = form.querySelector('.cf-status'), btn = form.querySelector('button[type=submit]');
+    let F = {}; try { F = JSON.parse(form.dataset.f); } catch (e) {}
+    const val = n => (form.elements[n] && form.elements[n].value || '').trim();
+    const mark = (el, bad) => { const l = el.closest('label'); l && l.classList.toggle('bad', bad); };
+    form.addEventListener('input', e => mark(e.target, false));
+    form.addEventListener('change', e => mark(e.target, false));
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      if (val('website')) return; // bot filled the hidden field
+      let first = null;
+      for (const el of form.querySelectorAll('[required]')) {
+        let bad = !el.value.trim();
+        if (!bad && el.type === 'email') bad = !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(el.value.trim());
+        if (!bad && el.type === 'tel') bad = el.value.replace(/\D/g, '').length < 10;
+        mark(el, bad); if (bad && !first) first = el;
+      }
+      if (first) { status.textContent = 'Please fill in the highlighted fields.'; status.className = 'cf-status err'; first.focus(); return; }
+      btn.disabled = true; btn.textContent = 'Sending...'; status.textContent = ''; status.className = 'cf-status';
+      const data = { name: val('name'), email: val('email'), phone: val('phone'), service: val('service'), budget: val('budget'),
+        location: val('location'), date: val('date'), contactMethod: val('contactMethod'), heardFrom: val('heardFrom'),
+        message: val('message'), page: location.href, source: 'Contact form' };
+      const fd = new FormData(); for (const [k, id] of Object.entries(F)) if (id && data[k] !== undefined) fd.append(id, data[k]);
+      try {
+        await fetch(form.action, { method: 'POST', mode: 'no-cors', body: fd });
+        const props = { service: data.service, budget: data.budget, page: location.pathname };
+        try { window.gtag && gtag('event', 'generate_lead', props); } catch (x) {}
+        try { window.clarity && clarity('event', 'contact_form_submit'); } catch (x) {}
+        try { window.amplitude && amplitude.track('contact_form_submit', props); } catch (x) {}
+        try { window.fbq && fbq('track', 'Lead'); } catch (x) {}
+        form.reset(); form.classList.add('sent');
+        status.innerHTML = `Thanks ${data.name.split(' ')[0].replace(/[<>&"]/g, '')}! Your inquiry is in. You'll hear back within a few hours.`;
+        status.className = 'cf-status ok';
+        btn.textContent = 'Sent';
+      } catch (x) {
+        status.innerHTML = 'Something went wrong. Please email <a href="mailto:rick@mongiamedia.com">rick@mongiamedia.com</a> or text +1 425 312 3935.';
+        status.className = 'cf-status err'; btn.disabled = false; btn.textContent = 'Send inquiry';
+      }
+    });
+  });
+})();
