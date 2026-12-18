@@ -6,7 +6,7 @@ tags: Concerts, Video, Behind the scenes
 ---
 Some shoots stick with you. Filming Satinder Sartaaj at NJPAC in Newark is one of those for me.
 
-I got the gig through a connection with Kavish Arora and the production company Chilly Works. I grew up listening to Punjabi and Sufi music, so being in the pit for a Sartaaj show was not something I was going to say no to.
+I grew up listening to Punjabi and Sufi music, so being in the pit for a Sartaaj show was not something I was going to say no to.
 
 ## Prep is half the job
 
