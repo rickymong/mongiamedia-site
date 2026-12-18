@@ -1014,6 +1014,8 @@ def main():
         shutil.copy(os.path.join(ROOT, 'CNAME'), os.path.join(OUT, 'CNAME'))
     shutil.copytree(os.path.join(ROOT, 'assets'), os.path.join(OUT, 'assets'), dirs_exist_ok=True)
     open(os.path.join(OUT, '.nojekyll'), 'w').close()
+    if os.path.isdir(os.path.join(ROOT, 'static')):  # files served as-is from the site root (e.g. the IndexNow key)
+        shutil.copytree(os.path.join(ROOT, 'static'), OUT, dirs_exist_ok=True)
 
     galleries, by_src = [], {}
     for folder in sorted(d for d in os.listdir(PHOTOS) if os.path.isdir(os.path.join(PHOTOS, d)) and not d.startswith('.')):
