@@ -206,6 +206,7 @@ def footer(site, home):
   <span>{e(site['footer'])}</span>
 </div></footer>
 <script src="/assets/site.js?v={VERSION}" defer></script>
+{chat_tags(site)}
 </body>
 </html>
 '''
@@ -573,6 +574,18 @@ def privacy_page(site):
 </div></main>
 """ + footer(site, False)
 
+
+
+def chat_tags(site):
+    ch = site.get('chat')
+    if not ch:
+        return ''
+    c, cats = site['contact'], site.get('pricing', {}).get('categories', [])
+    data = {'experience': ch['experience'], 'areas': ch['areas'], 'promotions': ch.get('promotions', []), 'lead': ch.get('lead'),
+            'booking': c['booking'], 'email': c['email'], 'phone': c['whatsapp'], 'whatsappLink': c['whatsappLink'],
+            'categories': [{'id': k['id'], 'title': k['title'], 'from': starting(k), 'packages': k['packages'], 'addons': k['addons'], 'note': k.get('note', '')} for k in cats]}
+    js = json.dumps(data, ensure_ascii=False).replace('</', '<\\/')
+    return f'<script>window.MM_CHAT={js};</script>\n<script src="/assets/chat.js?v={VERSION}" defer></script>'
 
 # ---------- build ----------
 

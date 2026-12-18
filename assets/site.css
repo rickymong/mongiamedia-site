@@ -245,3 +245,42 @@ footer nav[aria-label="Areas"] a:hover{color:var(--fg)}
 @media (max-width:520px){.top .social{display:none}.top nav{gap:16px}
   .chips{flex-wrap:nowrap;overflow-x:auto;margin-inline:-20px;padding-inline:20px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}.chips a{flex:none}}
 .privacy{display:grid;gap:36px;max-width:72ch;margin-bottom:clamp(56px,8vw,96px)}
+
+/* chat assistant */
+.mmc{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:90;font-family:var(--font)}
+.mmc-fab{display:flex;align-items:center;gap:8px;height:48px;padding:0 18px 0 14px;border-radius:999px;border:0;background:var(--fg);color:#000;font:inherit;font-size:14.5px;font-weight:500;cursor:pointer;box-shadow:0 8px 30px rgba(0,0,0,.5);transition:transform .2s}
+.mmc-fab:hover{transform:translateY(-2px)}
+.mmc-fab svg{width:20px;height:20px;fill:none;stroke:#000;stroke-width:1.8;stroke-linejoin:round}
+.mmc.on .mmc-fab{display:none}
+.mmc-panel{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));width:min(380px,calc(100vw - 32px));height:min(600px,calc(100vh - 100px));background:#0d0d0e;border:1px solid #2e2e31;border-radius:14px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.mmc-panel[hidden]{display:none}
+.mmc-head{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}
+.mmc-head b{display:block;font-weight:500;font-size:15px}
+.mmc-head span{font-size:12.5px;color:var(--fg-3)}
+.mmc-x{background:none;border:0;color:var(--fg-2);font-size:26px;line-height:1;cursor:pointer;padding:0 4px}
+.mmc-x:hover{color:var(--fg)}
+.mmc-log{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain}
+.mmc-msg{max-width:88%;padding:10px 13px;border-radius:12px;font-size:14.5px;line-height:1.5;overflow-wrap:anywhere}
+.mmc-msg.bot{background:#1a1a1c;color:var(--fg);border-bottom-left-radius:4px;align-self:flex-start}
+.mmc-msg.me{background:var(--fg);color:#000;border-bottom-right-radius:4px;align-self:flex-end}
+.mmc-msg a{text-decoration:underline;text-underline-offset:3px}
+.mmc-msg ul{margin:8px 0 4px;padding-left:18px;display:grid;gap:6px}
+.mmc-msg li span,.mmc-sm{font-size:13px;color:var(--fg-2)}
+.mmc-sm{margin-top:6px}
+.mmc-msg.typing{display:flex;gap:4px;padding:13px}
+.mmc-msg.typing i{width:6px;height:6px;border-radius:50%;background:var(--fg-3);animation:mmcdot 1s infinite}
+.mmc-msg.typing i:nth-child(2){animation-delay:.15s}.mmc-msg.typing i:nth-child(3){animation-delay:.3s}
+@keyframes mmcdot{0%,80%,100%{opacity:.3}40%{opacity:1}}
+.mmc-chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 10px;max-height:150px;overflow-y:auto}
+.mmc-chips:empty{display:none}
+.mmc-chips button{font:inherit;font-size:13px;background:none;color:var(--fg);border:1px solid #3a3a3d;border-radius:999px;padding:6px 12px;cursor:pointer}
+.mmc-chips button:hover{border-color:var(--fg)}
+.mmc-form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+.mmc-form input{flex:1;min-width:0;background:#161618;border:1px solid #2e2e31;border-radius:999px;color:var(--fg);font:inherit;font-size:16px;padding:10px 14px}
+.mmc-form input:focus{outline:none;border-color:var(--fg-2)}
+.mmc-form button{background:var(--fg);color:#000;border:0;border-radius:999px;font:inherit;font-size:14px;font-weight:500;padding:0 16px;cursor:pointer}
+.mmc-nudge{position:absolute;right:0;bottom:60px;width:max-content;max-width:240px;background:#1a1a1c;border:1px solid #2e2e31;color:var(--fg);font-size:14px;padding:10px 34px 10px 14px;border-radius:12px;cursor:pointer;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+.mmc-nudge button{position:absolute;top:4px;right:6px;background:none;border:0;color:var(--fg-3);font-size:18px;cursor:pointer}
+.mmc.on .mmc-nudge{display:none}
+@media (max-width:520px){.mmc-fab span{display:none}.mmc-fab{width:52px;height:52px;padding:0;justify-content:center}
+  .mmc-panel{right:0;bottom:0;width:100vw;height:100dvh;border-radius:0;border:0}}

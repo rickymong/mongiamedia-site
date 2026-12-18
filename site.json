@@ -1063,5 +1063,28 @@
     "metaPixel": "",
     "googleSiteVerification": "",
     "bingSiteVerification": "73AB495D1645877CBF8E95A364EA14B9"
+  },
+  "chat": {
+    "experience": "Mongia Media has been shooting since 2022. Rick has photographed multiple events at Madison Square Garden with crowds of 10,000+, shows at NJPAC, Rutgers graduations, and was the photography partner for the City of Mukilteo's first Diwali celebration. He's also worked with Instagram creators, local businesses and community leaders. You can see the work at mongiamedia.com.",
+    "areas": "Rick is based in New Brunswick, NJ and Mukilteo, WA. He shoots across Central and North Jersey, all five boroughs of New York City, and Seattle, Bellevue, Everett and the rest of Snohomish and King County. He's open to traveling for the right project.",
+    "promotions": [
+      "Rutgers students get 10% off any graduation package.",
+      "Real estate agents in Central NJ can ask about a free first listing.",
+      "Team headshots are just $99 per person at your office."
+    ],
+    "lead": {
+      "action": "https://docs.google.com/forms/d/e/1FAIpQLSfBwc-n5Wlrx5XHVCuUyX6nr0jm0lwe_paFrKa40XqYpWygkQ/formResponse",
+      "fields": {
+        "name": "entry.2081967655",
+        "email": "entry.1006033553",
+        "phone": "entry.326667577",
+        "service": "entry.1068670784",
+        "date": "entry.49703391",
+        "location": "entry.483366587",
+        "notes": "entry.1840822805",
+        "page": "entry.1220606066",
+        "transcript": "entry.1602961189"
+      }
+    }
   }
 }

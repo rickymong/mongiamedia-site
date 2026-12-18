@@ -83,3 +83,10 @@ Paste IDs into `"analytics"` in `site.json`. Each tool only loads once its ID is
 - `googleSiteVerification` / `bingSiteVerification`: verification codes, if a tool asks for a meta tag
 
 Clicks on Book, WhatsApp, email, phone, Instagram and pricing links are sent as events to every tool that's loaded.
+
+## Chat assistant and leads
+
+The chat bubble on every page answers questions using the pricing, areas and promotions in `site.json`, so it updates whenever you change them.
+- `chat.experience`, `chat.areas`, `chat.promotions` hold the wording it uses. Add or remove deals in `promotions` anytime.
+- Every quote request goes to the "Mongia Media Website Leads" Google Form (mongiamediaco@gmail.com), lands in the "Mongia Media Leads" Google Sheet, and sends an email alert. The full chat transcript is included.
+- Questions the bot can't answer are logged as `chat_unanswered` events in Google Analytics and Clarity, so you can see what people ask and add answers.
