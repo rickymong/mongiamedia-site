@@ -38,3 +38,13 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+      - uses: actions/checkout@v4
+      - name: Tell Bing and other IndexNow search engines about every page
+        continue-on-error: true
+        run: |
+          sleep 30
+          KEY=$(ls static/*.txt 2>/dev/null | head -1 | xargs -n1 basename | sed 's/\.txt$//')
+          [ -z "$KEY" ] && exit 0
+          curl -s https://mongiamedia.com/sitemap.xml | grep -o '<loc>https://mongiamedia.com[^<]*' | sed 's/<loc>//' > urls.txt
+          python3 -c "import json,sys;u=open('urls.txt').read().split();print(json.dumps({'host':'mongiamedia.com','key':'$KEY','keyLocation':'https://mongiamedia.com/$KEY.txt','urlList':u}))" > body.json
+          curl -s -o /dev/null -w "IndexNow status %{http_code}\n" -X POST https://api.indexnow.org/indexnow -H 'Content-Type: application/json; charset=utf-8' --data @body.json

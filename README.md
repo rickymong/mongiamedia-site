@@ -97,3 +97,10 @@ The contact form is on the home page, at the bottom of every pricing and area pa
 Required: name, email, phone, service, budget, location, message. Optional: shoot date, best way to reach you, how they heard about you.
 Submissions go to the same "Mongia Media Leads" Google Sheet as the chat (Source column says "Contact form") and trigger the same email alert.
 Edit the dropdown choices under `contactForm` in `site.json` (`budgets`, `contactMethods`, `sources`). Services come from the pricing categories automatically.
+
+## Blog, city pages and search engines
+
+- **Blog posts** live in `blog/` as plain text files. Copy one, change the lines at the top (title, description, date, cover photo, tags) and write below the `---`. Use `## ` for headings and `- ` for bullet points.
+- **City pages** come from `data/cities.json` and `data/regions.json` (every town of 5,000+ people within 40 miles of 08901, 10013, 98275 and 98033). Edit the region text in `regions.json`. To regenerate the town list: `pip install geonamescache && python scripts/make_cities.py`.
+- **Holiday sale** settings are under `promo` in `site.json`. Set `"active": false` to turn it off early. It also switches itself off after the end time.
+- **IndexNow:** every deploy sends the full sitemap to Bing and the other IndexNow search engines automatically. The key file is in `static/`.
