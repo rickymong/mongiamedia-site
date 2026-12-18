@@ -71,3 +71,15 @@ Then open http://localhost:8000.
 - `pricing` in `site.json` holds every package, price and add-on. Change a number there and the pricing page, the "From $X" links, the gallery package blocks and the Google price data all update.
 - Mark one package per category with `"popular": true` to show the Recommended tag.
 - `pages` in `site.json` holds the New Jersey, NYC, Seattle and real estate pages (mongiamedia.com/new-jersey-photographer/ and so on). Each has its own title, intro, photos, towns and FAQ. Copy an entry to add another area.
+
+## Analytics and tracking
+
+Paste IDs into `"analytics"` in `site.json`. Each tool only loads once its ID is filled in.
+- `googleAnalytics`: GA4 Measurement ID (G-XXXXXXX)
+- `googleTagManager`: GTM container ID (GTM-XXXXXXX). If you also set up GA4 inside GTM, clear `googleAnalytics` so visits aren't counted twice.
+- `clarity`: Microsoft Clarity project ID
+- `amplitude`: Amplitude API key (turns on autocapture and session replay)
+- `metaPixel`: Meta (Facebook/Instagram) Pixel ID, for retargeting ads later
+- `googleSiteVerification` / `bingSiteVerification`: verification codes, if a tool asks for a meta tag
+
+Clicks on Book, WhatsApp, email, phone, Instagram and pricing links are sent as events to every tool that's loaded.

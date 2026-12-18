@@ -75,3 +75,28 @@ document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click'
     setTimeout(() => setInterval(step, 4500), 1200 + n * 650);
   });
 })();
+
+// conversion tracking: sends the same event to every analytics tool that is loaded
+(() => {
+  const send = (name, props) => {
+    try { window.gtag && gtag('event', name, props); } catch (e) {}
+    try { window.dataLayer && dataLayer.push(Object.assign({ event: name }, props)); } catch (e) {}
+    try { window.clarity && clarity('event', name); } catch (e) {}
+    try { window.amplitude && amplitude.track(name, props); } catch (e) {}
+    try { window.fbq && fbq('trackCustom', name, props); } catch (e) {}
+  };
+  const rules = [
+    [a => /calendar\.google\.com|appointments/.test(a.href), 'book_call_click'],
+    [a => /wa\.me/.test(a.href), 'whatsapp_click'],
+    [a => a.href.startsWith('mailto:'), 'email_click'],
+    [a => a.href.startsWith('tel:'), 'phone_click'],
+    [a => /instagram\.com/.test(a.href), 'instagram_click'],
+    [a => /\/pricing\//.test(a.getAttribute('href') || ''), 'pricing_click'],
+  ];
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a'); if (!a || !a.href) return;
+    for (const [test, name] of rules) if (test(a)) { send(name, { link_text: (a.textContent || '').trim().slice(0, 60), page: location.pathname }); break; }
+  });
+  const c = document.querySelector('[data-copy]') && document.querySelectorAll('[data-copy]');
+  c && c.forEach(b => b.addEventListener('click', () => send('contact_copy', { value_type: b.dataset.copy.includes('@') ? 'email' : 'phone', page: location.pathname })));
+})();

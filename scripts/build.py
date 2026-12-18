@@ -92,6 +92,49 @@ def social_html(c):
     return f'<span class="social">{out}</span>'
 
 
+def tracking_head(site):
+    """Analytics and verification tags. Each one only loads once its ID is filled in under "analytics" in site.json."""
+    a = site.get('analytics', {})
+    out = []
+    if a.get('googleSiteVerification'):
+        out.append(f'<meta name="google-site-verification" content="{e(a["googleSiteVerification"])}">')
+    if a.get('bingSiteVerification'):
+        out.append(f'<meta name="msvalidate.01" content="{e(a["bingSiteVerification"])}">')
+    if a.get('googleTagManager'):
+        out.append("<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});"
+                   "var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;"
+                   "j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})"
+                   f"(window,document,'script','dataLayer','{e(a['googleTagManager'])}');</script>")
+    if a.get('googleAnalytics'):
+        ga = e(a['googleAnalytics'])
+        out.append(f'<script async src="https://www.googletagmanager.com/gtag/js?id={ga}"></script>'
+                   f"<script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','{ga}');</script>")
+    if a.get('clarity'):
+        out.append('<script>(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};'
+                   't=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;'
+                   'y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})'
+                   f'(window,document,"clarity","script","{e(a["clarity"])}");</script>')
+    if a.get('amplitude'):
+        out.append(f'<script src="https://cdn.amplitude.com/script/{e(a["amplitude"])}.js"></script>'
+                   "<script>window.amplitude&&window.amplitude.add(window.sessionReplay.plugin({sampleRate:1}));"
+                   f"window.amplitude&&window.amplitude.init('{e(a['amplitude'])}',{{fetchRemoteConfig:true,autocapture:true}});</script>")
+    if a.get('metaPixel'):
+        mp = e(a['metaPixel'])
+        out.append("<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};"
+                   "if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;"
+                   "s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');"
+                   f"fbq('init','{mp}');fbq('track','PageView');</script>")
+    return '\n'.join(out)
+
+
+def tracking_body(site):
+    gtm = site.get('analytics', {}).get('googleTagManager')
+    if not gtm:
+        return ''
+    return (f'<noscript><iframe src="https://www.googletagmanager.com/ns.html?id={e(gtm)}" height="0" width="0" '
+            'style="display:none;visibility:hidden"></iframe></noscript>\n')
+
+
 def head(site, title, desc, path, image, extra_ld):
     url = site['url'].rstrip('/') + path
     img = site['url'].rstrip('/') + '/' + image
@@ -131,9 +174,10 @@ def head(site, title, desc, path, image, extra_ld):
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="/assets/site.css?v={VERSION}">
 {ld}
+{tracking_head(site)}
 </head>
 <body>
-'''
+{tracking_body(site)}'''
 
 
 def topbar(site, home):
@@ -157,7 +201,7 @@ def footer(site, home):
     return f'''<footer><div class="wrap">
   <img src="/assets/logo-white.svg" alt="Mongia Media" width="70" height="28" loading="lazy">
   <nav aria-label="Footer"><a href="{p}#work">Work</a><a href="/pricing/">Pricing</a><a href="{p}#about">About</a><a href="{p}#book">Book</a></nav>
-  <nav aria-label="Areas"><a href="/new-jersey-photographer/">New Jersey</a><a href="/new-york-city-photographer/">New York City</a><a href="/seattle-photographer/">Seattle</a><a href="/real-estate-photography/">Real estate</a></nav>
+  <nav aria-label="Areas"><a href="/new-jersey-photographer/">New Jersey</a><a href="/new-york-city-photographer/">New York City</a><a href="/seattle-photographer/">Seattle</a><a href="/real-estate-photography/">Real estate</a><a href="/privacy/">Privacy</a></nav>
   {social_html(site['contact'])}
   <span>{e(site['footer'])}</span>
 </div></footer>
@@ -510,6 +554,26 @@ def landing_page(site, pg, by_src):
 ''' + footer(site, False)
 
 
+
+def privacy_page(site):
+    c = site['contact']
+    body = [
+        ('What this site collects', 'This site uses analytics tools to understand how visitors use it, such as which pages get viewed, how people scroll and click, which device and browser they use, and roughly where they are visiting from. Depending on what is turned on, these tools may include Google Analytics, Google Tag Manager, Microsoft Clarity, Amplitude and the Meta Pixel. They use cookies and similar technology.'),
+        ('Session recordings', 'Microsoft Clarity and Amplitude may record anonymized sessions, meaning mouse movement, scrolling and clicks, to show how the site is used. Text you type into forms is masked.'),
+        ('How the data is used', 'The data is used only to improve this website and the services it describes. It is not sold. Microsoft, Google, Amplitude and Meta process it under their own privacy policies.'),
+        ('Your choices', 'You can block or delete cookies in your browser settings, use a content blocker, or opt out of Google Analytics with the Google Analytics Opt-out Browser Add-on.'),
+        ('Contact', f'Questions about privacy can go to {c["email"]}.'),
+    ]
+    secs = ''.join(f'<section class="lp-sec"><h2>{e(h)}</h2><p>{e(p)}</p></section>' for h, p in body)
+    return head(site, 'Privacy Policy | Mongia Media', 'How mongiamedia.com uses analytics and cookies.', '/privacy/', 'assets/og-home.jpg', []) + topbar(site, False) + f"""
+<main id="landing"><div class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">Privacy</span></nav>
+  <div class="p-top"><h1>Privacy policy</h1><p class="g-intro">Last updated {datetime.date.today().strftime('%B %Y')}.</p></div>
+  <div class="privacy">{secs}</div>
+</div></main>
+""" + footer(site, False)
+
+
 # ---------- build ----------
 
 def main():
@@ -562,6 +626,8 @@ def main():
         open(os.path.join(OUT, g['id'], 'index.html'), 'w', encoding='utf-8').write(gallery_page(site, galleries, k))
     open(os.path.join(OUT, '404.html'), 'w', encoding='utf-8').write(not_found(site))
     extra = []
+    os.makedirs(os.path.join(OUT, 'privacy'), exist_ok=True)
+    open(os.path.join(OUT, 'privacy', 'index.html'), 'w', encoding='utf-8').write(privacy_page(site))
     if site.get('pricing'):
         os.makedirs(os.path.join(OUT, 'pricing'), exist_ok=True)
         open(os.path.join(OUT, 'pricing', 'index.html'), 'w', encoding='utf-8').write(pricing_page(site))

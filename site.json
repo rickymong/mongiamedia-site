@@ -1054,5 +1054,14 @@
         }
       ]
     }
-  ]
+  ],
+  "analytics": {
+    "googleTagManager": "",
+    "googleAnalytics": "",
+    "clarity": "",
+    "amplitude": "",
+    "metaPixel": "",
+    "googleSiteVerification": "",
+    "bingSiteVerification": ""
+  }
 }

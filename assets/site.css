@@ -244,3 +244,4 @@ footer nav[aria-label="Areas"] a{color:var(--fg-3)}
 footer nav[aria-label="Areas"] a:hover{color:var(--fg)}
 @media (max-width:520px){.top .social{display:none}.top nav{gap:16px}
   .chips{flex-wrap:nowrap;overflow-x:auto;margin-inline:-20px;padding-inline:20px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}.chips a{flex:none}}
+.privacy{display:grid;gap:36px;max-width:72ch;margin-bottom:clamp(56px,8vw,96px)}
