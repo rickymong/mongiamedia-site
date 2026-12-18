@@ -144,6 +144,7 @@ def topbar(site, home):
     <a class="hide-sm" href="{p}#work">Work</a>
     <a class="hide-sm" href="{p}#services">Services</a>
     <a class="hide-sm" href="{p}#about">About</a>
+    <a href="/pricing/">Pricing</a>
     {social_html(site['contact'])}
     <a class="btn light" href="{p}#book">Book a call</a>
   </nav>
@@ -155,7 +156,8 @@ def footer(site, home):
     p = '' if home else '/'
     return f'''<footer><div class="wrap">
   <img src="/assets/logo-white.svg" alt="Mongia Media" width="70" height="28" loading="lazy">
-  <nav aria-label="Footer"><a href="{p}#work">Work</a><a href="{p}#services">Services</a><a href="{p}#about">About</a><a href="{p}#book">Book</a></nav>
+  <nav aria-label="Footer"><a href="{p}#work">Work</a><a href="/pricing/">Pricing</a><a href="{p}#about">About</a><a href="{p}#book">Book</a></nav>
+  <nav aria-label="Areas"><a href="/new-jersey-photographer/">New Jersey</a><a href="/new-york-city-photographer/">New York City</a><a href="/seattle-photographer/">Seattle</a><a href="/real-estate-photography/">Real estate</a></nav>
   {social_html(site['contact'])}
   <span>{e(site['footer'])}</span>
 </div></footer>
@@ -179,18 +181,17 @@ def business_ld(site, galleries):
         'image': url + '/assets/og-home.jpg',
         'email': c['email'],
         'telephone': re.sub(r'[^\d+]', '', c['whatsapp']),
-        'priceRange': '$$',
+        'priceRange': '$149 - $2,950',
         'address': {'@type': 'PostalAddress', 'addressLocality': seo['city'], 'addressRegion': seo['region'], 'addressCountry': seo['country']},
         'areaServed': [{'@type': 'State', 'name': 'New Jersey'}, {'@type': 'City', 'name': 'New York City'},
-                       {'@type': 'City', 'name': 'New Brunswick'}, {'@type': 'City', 'name': 'Seattle'},
-                       {'@type': 'State', 'name': 'Washington'}],
+                       {'@type': 'State', 'name': 'Washington'}]
+                      + [{'@type': 'City', 'name': t} for t in AREA_CITIES],
         'founder': {'@type': 'Person', '@id': url + '/#rick', 'name': 'Rick Mongia', 'jobTitle': 'Photographer and Videographer',
                     'alumniOf': {'@type': 'CollegeOrUniversity', 'name': 'Rutgers University'},
                     'sameAs': ['https://www.linkedin.com/in/' + c['linkedin']]},
         'sameAs': [h for n, h in social_links(c) if h and n != 'WhatsApp'],
         'knowsAbout': ['Photography', 'Videography'] + [s['title'] for s in site['services']],
-        'hasOfferCatalog': {'@type': 'OfferCatalog', 'name': 'Photography and videography services',
-                            'itemListElement': [{'@type': 'Offer', 'itemOffered': {'@type': 'Service', 'name': s['title'], 'description': s['text']}} for s in site['services']]},
+        'hasOfferCatalog': offer_catalog(site),
         'potentialAction': {'@type': 'ReserveAction', 'target': c['booking'], 'name': 'Book a free planning call'},
     }
 
@@ -214,7 +215,10 @@ def home_page(site, galleries, strip):
         f'<img src="/{e(g["coverMid"])}" alt="{e(g["coverAlt"])}" style="object-position:{e(g["coverPosition"])}" loading="{"eager" if i < 3 else "lazy"}" decoding="async">'
         f'<div class="lbl"><h3>{e(g["title"])}</h3><span class="count">{len(g["photos"])} photos</span></div></a>'
         for i, g in enumerate(galleries))
-    svc = ''.join(f'<div class="sv"><h3>{e(v["title"])}</h3><p>{e(v["text"])}</p></div>' for v in s['services'])
+    cats = {c['id']: c for c in s.get('pricing', {}).get('categories', [])}
+    svc = ''.join(f'<div class="sv"><h3>{e(v["title"])}</h3><div><p>{e(v["text"])}</p>'
+                  + (f'<a class="from" href="/pricing/#{v["pricing"]}">From {money(min(k["price"] for k in cats[v["pricing"]]["packages"] if not k.get("per")))}</a>' if v.get('pricing') in cats else '')
+                  + '</div></div>' for v in s['services'])
     about = ''.join(f'<p>{e(p)}</p>' for p in s['about']['paragraphs'])
     rows = [('Email', c['email'], 'mailto:' + c['email'], c['email']), ('WhatsApp', c['whatsapp'], c['whatsappLink'], c['whatsapp']),
             ('Instagram', '@' + c['instagram'], 'https://www.instagram.com/' + c['instagram'], None),
@@ -255,6 +259,7 @@ def home_page(site, galleries, strip):
     <div class="wrap">
       <div class="sh"><h2>Services</h2><p>Photo and video for people, events and businesses. Every project starts with a free 30-minute planning call.</p></div>
       <div class="sheet">{svc}</div>
+      <p class="more"><a class="btn line" href="/pricing/">See all packages and pricing</a></p>
     </div>
   </section>
 
@@ -313,6 +318,7 @@ def gallery_page(site, galleries, k):
     <div class="g-top"><h1>{e(g['seoTitle'])}</h1><span class="meta">{len(g['photos'])} photos</span></div>
     <p class="g-intro">{e(g['intro'])}</p>
     <div class="masonry" id="gGrid" data-title="{e(g['title'])}">{items}</div>
+    {gallery_packages(s, g)}
     <div class="g-next"><a href="/{prev['id']}/"><span>Previous gallery</span><b>{e(prev['title'])}</b></a><a href="/{nxt['id']}/"><span>Next gallery</span><b>{e(nxt['title'])}</b></a></div>
   </div>
 </main>
@@ -331,6 +337,176 @@ def not_found(site):
     return head(site, 'Page not found | Mongia Media', 'This page does not exist. Head back to Mongia Media.', '/404.html', 'assets/og-home.jpg', []).replace(
         '<meta name="robots" content="index,follow,max-image-preview:large">', '<meta name="robots" content="noindex">') + topbar(site, False) + '''
 <main><div class="wrap nf"><h1>Page not found.</h1><p style="color:var(--fg-2)">That page moved or never existed.</p><div><a class="btn light" href="/">Back to the home page</a></div></div></main>
+''' + footer(site, False)
+
+
+# ---------- pricing and area pages ----------
+
+AREA_CITIES = ['New Brunswick', 'Edison', 'Piscataway', 'Princeton', 'Jersey City', 'Hoboken', 'Newark',
+               'Mukilteo', 'Everett', 'Lynnwood', 'Bellevue', 'Seattle']
+
+
+def money(n):
+    return f'${n:,}'
+
+
+def starting(cat):
+    return min(k['price'] for k in cat['packages'] if not k.get('per'))
+
+
+def offer_catalog(site):
+    url = site['url'].rstrip('/')
+    cats = site.get('pricing', {}).get('categories', [])
+    return {'@type': 'OfferCatalog', 'name': 'Photography and videography packages', 'url': url + '/pricing/',
+            'itemListElement': [
+                {'@type': 'OfferCatalog', 'name': c['title'], 'itemListElement': [
+                    {'@type': 'Offer', 'name': f'{c["title"]}: {k["name"]}', 'price': str(k['price']), 'priceCurrency': 'USD',
+                     'url': f'{url}/pricing/#{c["id"]}', 'description': '; '.join(k['features']),
+                     'itemOffered': {'@type': 'Service', 'name': c['service'], 'provider': {'@id': url + '/#business'}},
+                     **({'priceSpecification': {'@type': 'UnitPriceSpecification', 'price': str(k['price']), 'priceCurrency': 'USD',
+                                                'unitText': k['per']}} if k.get('per') else {})}
+                    for k in c['packages']]}
+                for c in cats]}
+
+
+def pkg_cards(cat):
+    out = ''
+    for k in cat['packages']:
+        feats = ''.join(f'<li>{e(f)}</li>' for f in k['features'])
+        per = f'<span class="per">{e(k["per"])}</span>' if k.get('per') else ''
+        tag = '<span class="tag">Recommended</span>' if k.get('popular') else ''
+        out += (f'<div class="pkg{" pop" if k.get("popular") else ""}"><div class="ph"><h3>{e(k["name"])}</h3>{tag}</div>'
+                f'<p class="pr">{money(k["price"])}{per}</p><ul>{feats}</ul></div>')
+    return f'<div class="pkgs">{out}</div>'
+
+
+def addons_html(cat):
+    rows = ''.join(f'<div class="ad"><span>{e(n)}</span><b>{e(v)}</b></div>' for n, v in cat['addons'])
+    return f'<div class="adds"><h3>Add-ons</h3><div class="adg">{rows}</div></div>'
+
+
+def gallery_packages(site, g):
+    cats = {c['id']: c for c in site.get('pricing', {}).get('categories', [])}
+    cat = cats.get(g.get('pricing'))
+    if not cat:
+        return ''
+    return (f'<section class="gp" aria-labelledby="gp-h">'
+            f'<div class="sh"><h2 id="gp-h">{e(cat["title"])} packages</h2><p>{e(cat["pitch"])}</p></div>{pkg_cards(cat)}'
+            f'<div class="gp-acts"><a class="btn light" href="/#book">Book a free planning call</a>'
+            f'<a class="btn line" href="/pricing/#{cat["id"]}">Add-ons and all pricing</a></div></section>')
+
+
+def faq_block(faq, sub='Quick answers before we talk.'):
+    if not faq:
+        return ''
+    items = ''.join(f'<details><summary>{e(f["q"])}</summary><p>{e(f["a"])}</p></details>' for f in faq)
+    return (f'<section class="block" id="faq" style="padding-top:0"><div class="wrap">'
+            f'<div class="sh"><h2>Questions</h2><p>{e(sub)}</p></div><div class="faq">{items}</div></div></section>')
+
+
+def faq_ld(faq):
+    return {'@context': 'https://schema.org', '@type': 'FAQPage',
+            'mainEntity': [{'@type': 'Question', 'name': f['q'], 'acceptedAnswer': {'@type': 'Answer', 'text': f['a']}} for f in faq]}
+
+
+def crumbs_ld(url, name, path):
+    return {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
+        {'@type': 'ListItem', 'position': 1, 'name': 'Home', 'item': url + '/'},
+        {'@type': 'ListItem', 'position': 2, 'name': name, 'item': url + path}]}
+
+
+def book_cta(site, heading="Let's plan your shoot."):
+    c = site['contact']
+    tel = re.sub(r'[^0-9+]', '', c['whatsapp'])
+    return f'''<section id="book"><div class="wrap book">
+      <div><h2>{e(heading)}</h2>
+        <p class="sub">Pick a time for a free 30-minute call. We'll go over the vision, locations and timing, and you'll get a quote the same day.</p>
+        <div class="acts"><a class="btn light" href="{e(c['booking'])}" target="_blank" rel="noopener">Choose a time</a><a class="btn line" href="{e(c['whatsappLink'])}" target="_blank" rel="noopener">Message on WhatsApp</a></div></div>
+      <div class="clist" aria-label="Contact details">
+        <div class="crow"><span class="k">Email</span><span class="v"><a href="mailto:{e(c['email'])}">{e(c['email'])}</a></span><span></span></div>
+        <div class="crow"><span class="k">Phone</span><span class="v"><a href="tel:{e(tel)}">{e(c['whatsapp'])}</a></span><span></span></div>
+        <div class="crow"><span class="k">Instagram</span><span class="v"><a href="https://www.instagram.com/{e(c['instagram'])}"{NEWTAB}>@{e(c['instagram'])}</a></span><span></span></div>
+      </div></div></section>'''
+
+
+def pricing_page(site):
+    pr, url = site['pricing'], site['url'].rstrip('/')
+    cats = pr['categories']
+    chips = ''.join(f'<a href="#{c["id"]}">{e(c["title"])} <span>from {money(starting(c))}</span></a>' for c in cats)
+    secs = ''
+    for c in cats:
+        link = c.get('link') or (f'/{c["gallery"]}/' if c.get('gallery') else '')
+        see = f'<a class="see" href="{e(link)}">See the work</a>' if link else ''
+        note = f'<p class="pnote">{e(c["note"])}</p>' if c.get('note') else ''
+        secs += (f'<section class="pcat" id="{c["id"]}"><div class="sh"><div><h2>{e(c["title"])}</h2><p class="pitch">{e(c["pitch"])}</p></div>{see}</div>'
+                 f'{pkg_cards(c)}{addons_html(c)}{note}</section>')
+    notes = ''.join(f'<li>{e(n)}</li>' for n in pr['notes'])
+    ld = [{'@context': 'https://schema.org', '@type': 'WebPage', '@id': url + '/pricing/#page', 'url': url + '/pricing/', 'name': pr['title'],
+           'description': pr['description'], 'about': {'@id': url + '/#business'}, 'mainEntity': offer_catalog(site)},
+          crumbs_ld(url, 'Pricing', '/pricing/'), faq_ld(pr['faq'])]
+    return head(site, pr['title'], pr['description'], '/pricing/', 'assets/og-home.jpg', ld) + topbar(site, False) + f'''
+<main id="pricing">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">Pricing</span></nav>
+    <div class="p-top"><h1>Pricing and packages</h1><p class="g-intro">{e(pr['intro'])}</p></div>
+    <nav class="chips" aria-label="Jump to a service">{chips}</nav>
+    {secs}
+    <section class="pcat" id="good-to-know"><div class="sh"><h2>Good to know</h2></div><ul class="notes">{notes}</ul></section>
+  </div>
+  {faq_block(pr['faq'], 'About pricing and booking.')}
+  {book_cta(site, 'Ready to book?')}
+</main>
+''' + footer(site, False)
+
+
+def landing_page(site, pg, by_src):
+    url = site['url'].rstrip('/')
+    path = f'/{pg["slug"]}/'
+    cats = {c['id']: c for c in site.get('pricing', {}).get('categories', [])}
+    photos = [by_src[f] for f in pg.get('photos', []) if f in by_src]
+    grid = ''
+    if photos:
+        grid = '<div class="lp-grid">' + ''.join(
+            f'<img src="/{e(p["mid"])}" alt="{e(p["alt"])}" width="{p["mw"]}" height="{round(p["mw"] * p["th"] / p["tw"])}" loading="{"eager" if i < 3 else "lazy"}" decoding="async">'
+            for i, p in enumerate(photos)) + '</div>'
+    if pg.get('showPackages') in cats:
+        c = cats[pg['showPackages']]
+        note = f'<p class="pnote">{e(c["note"])}</p>' if c.get('note') else ''
+        svc = f'<section class="lp-pk"><div class="sh"><h2>Packages</h2><p>Flat pricing by square footage.</p></div>{pkg_cards(c)}{addons_html(c)}{note}</section>'
+    else:
+        rows = ''.join(
+            f'<a class="lp-svc" href="/pricing/#{c["id"]}"><h3>{e(c["title"])}</h3><p>{e(c["pitch"])}</p><span>From {money(starting(c))}</span></a>'
+            for c in (cats[i] for i in pg.get('services', []) if i in cats))
+        svc = (f'<section class="lp-pk"><div class="sh"><h2>What I shoot here</h2><p>Flat-rate packages, same pricing everywhere I work.</p></div>'
+               f'<div class="lp-svcs">{rows}</div><p class="more"><a class="btn line" href="/pricing/">See every package and add-on</a></p></section>')
+    secs = ''.join(f'<section class="lp-sec"><h2>{e(x["h"])}</h2>' + ''.join(f'<p>{e(t)}</p>' for t in x['p']) + '</section>' for x in pg.get('sections', []))
+    towns = ''
+    if pg.get('towns'):
+        towns = '<section class="lp-sec"><h2>Areas covered</h2><ul class="towns">' + ''.join(f'<li>{e(t)}</li>' for t in pg['towns']) + '</ul></section>'
+    svc_ids = [i for i in pg.get('services', []) if i in cats]
+    service_ld = {'@context': 'https://schema.org', '@type': 'Service', 'name': pg['h1'], 'description': pg['description'], 'url': url + path,
+                  'provider': {'@id': url + '/#business'}, 'serviceType': pg['h1'],
+                  'areaServed': [{'@type': 'Place', 'name': t} for t in pg.get('towns', [])] or
+                                [{'@type': 'State', 'name': 'New Jersey'}, {'@type': 'State', 'name': 'Washington'}],
+                  'offers': {'@type': 'AggregateOffer', 'priceCurrency': 'USD',
+                             'lowPrice': str(min(starting(cats[i]) for i in svc_ids)),
+                             'highPrice': str(max(k['price'] for i in svc_ids for k in cats[i]['packages'])),
+                             'url': url + '/pricing/'}}
+    ld = [service_ld, crumbs_ld(url, pg['h1'], path)] + ([faq_ld(pg['faq'])] if pg.get('faq') else [])
+    og = f'assets/og/{photos[0]["full"].split("/")[1]}.jpg' if photos else 'assets/og-home.jpg'
+    return head(site, pg['title'], pg['description'], path, og, ld) + topbar(site, False) + f'''
+<main id="landing">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">{e(pg['h1'])}</span></nav>
+    <div class="p-top"><h1><span class="eyebrow">{e(pg['eyebrow'])}</span>{e(pg['h1'])}</h1><p class="g-intro">{e(pg['intro'])}</p>
+      <div class="acts"><a class="btn light" href="#book">Book a free planning call</a><a class="btn line" href="/pricing/">See pricing</a></div></div>
+    {grid}
+    {svc}
+    <div class="lp-body">{secs}{towns}</div>
+  </div>
+  {faq_block(pg.get('faq', []))}
+  {book_cta(site)}
+</main>
 ''' + footer(site, False)
 
 
@@ -372,7 +548,7 @@ def main():
         pos = meta.get('coverPosition', '50% 50%')
         share_image(cp['src'], os.path.join(OUT, 'assets', 'og', f'{gid}.jpg'), pos)
         galleries.append({'id': gid, 'title': title, 'seoTitle': seo_title, 'intro': meta.get('intro', ''),
-                          'cover': cp['full'], 'coverMid': cp['mid'], 'coverAlt': f'{seo_title} by Mongia Media', 'coverPosition': pos, 'photos': photos})
+                          'cover': cp['full'], 'coverMid': cp['mid'], 'coverAlt': f'{seo_title} by Mongia Media', 'coverPosition': pos, 'photos': photos, 'pricing': meta.get('pricing')})
 
     strip = [by_src[p] for p in site.get('hero', {}).get('strip', []) if p in by_src] or [p for g in galleries for p in g['photos'][:3]]
     first = galleries[0]
@@ -385,12 +561,21 @@ def main():
         os.makedirs(os.path.join(OUT, g['id']), exist_ok=True)
         open(os.path.join(OUT, g['id'], 'index.html'), 'w', encoding='utf-8').write(gallery_page(site, galleries, k))
     open(os.path.join(OUT, '404.html'), 'w', encoding='utf-8').write(not_found(site))
+    extra = []
+    if site.get('pricing'):
+        os.makedirs(os.path.join(OUT, 'pricing'), exist_ok=True)
+        open(os.path.join(OUT, 'pricing', 'index.html'), 'w', encoding='utf-8').write(pricing_page(site))
+        extra.append(('/pricing/', [], '0.9'))
+    for pg in site.get('pages', []):
+        os.makedirs(os.path.join(OUT, pg['slug']), exist_ok=True)
+        open(os.path.join(OUT, pg['slug'], 'index.html'), 'w', encoding='utf-8').write(landing_page(site, pg, by_src))
+        extra.append((f'/{pg["slug"]}/', [by_src[f] for f in pg.get('photos', []) if f in by_src], '0.9'))
 
     today = datetime.date.today().isoformat()
     def entry(loc, imgs, pri):
         im = ''.join(f'<image:image><image:loc>{e(url + "/" + p["full"])}</image:loc></image:image>' for p in imgs)
         return f'<url><loc>{e(loc)}</loc><lastmod>{today}</lastmod><priority>{pri}</priority>{im}</url>'
-    urls = [entry(url + '/', [{'full': g['cover']} for g in galleries], '1.0')] + [entry(f'{url}/{g["id"]}/', g['photos'], '0.8') for g in galleries]
+    urls = [entry(url + '/', [{'full': g['cover']} for g in galleries], '1.0')] + [entry(f'{url}/{g["id"]}/', g['photos'], '0.8') for g in galleries] + [entry(url + pth, im, pri) for pth, im, pri in extra]
     open(os.path.join(OUT, 'sitemap.xml'), 'w', encoding='utf-8').write(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
         'xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' + '\n'.join(urls) + '\n</urlset>\n')

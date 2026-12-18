@@ -2,7 +2,7 @@
   "url": "https://mongiamedia.com",
   "seo": {
     "title": "Mongia Media | Photographer and Videographer in NJ, NYC and Seattle",
-    "description": "Rick Mongia photographs and films concerts, events, graduations, portraits and real estate across New Jersey, New York City and Seattle. Book a free planning call.",
+    "description": "Event, headshot, graduation, real estate and concert photography in New Jersey, New York City and Seattle. Clear packages from $149. Book a free planning call with Rick Mongia.",
     "eyebrow": "Photographer and videographer in New Jersey, NYC and Seattle",
     "city": "New Brunswick",
     "region": "NJ",
@@ -36,13 +36,15 @@
       "title": "Concerts",
       "cover": "02.jpg",
       "seoTitle": "Concert Photography",
-      "intro": "Concert and live music photography in New Jersey, New York City and Seattle. Stage light, crowd energy and the moments between songs."
+      "intro": "Concert and live music photography in New Jersey, New York City and Seattle. Stage light, crowd energy and the moments between songs.",
+      "pricing": "concerts"
     },
     "02-events": {
       "title": "Events",
       "cover": "05.jpg",
       "seoTitle": "Event Photography",
-      "intro": "Event photography for parties, cultural events, school functions and corporate gatherings across New Jersey, NYC and the Seattle area."
+      "intro": "Event photography for parties, cultural events, school functions and corporate gatherings across New Jersey, NYC and the Seattle area.",
+      "pricing": "events"
     },
     "02-mukilteo-diwali": {
       "title": "Mukilteo Diwali",
@@ -55,20 +57,23 @@
         "03.jpg": "Classical Indian dancer at the Mukilteo Diwali celebration",
         "04.jpg": "Dancers with a lit diya on stage at Mukilteo Diwali",
         "05.jpg": "Award presentation on stage at Mukilteo Diwali 2026"
-      }
+      },
+      "pricing": "events"
     },
     "04-graduation": {
       "title": "Graduation",
       "cover": "14.jpg",
       "seoTitle": "Graduation Photography",
-      "intro": "Graduation photos, senior portraits and ceremony coverage, including Rutgers in New Brunswick and schools across New Jersey, NYC and Seattle."
+      "intro": "Graduation photos, senior portraits and ceremony coverage, including Rutgers in New Brunswick and schools across New Jersey, NYC and Seattle.",
+      "pricing": "graduation"
     },
     "03-portraits": {
       "title": "Portraits",
       "cover": "03.jpg",
       "coverPosition": "50% 100%",
       "seoTitle": "Portrait Photography",
-      "intro": "Portraits and headshots for students, professionals and creators, shot on location in New Jersey, New York City and the Pacific Northwest."
+      "intro": "Portraits and headshots for students, professionals and creators, shot on location in New Jersey, New York City and the Pacific Northwest.",
+      "pricing": "portraits"
     },
     "05-street": {
       "title": "Street",
@@ -94,35 +99,43 @@
   "services": [
     {
       "title": "Events",
-      "text": "Parties, concerts, school events and corporate functions, documented start to finish in photo and video."
+      "text": "Parties, concerts, cultural celebrations, school events and corporate functions, documented start to finish in photo and video.",
+      "pricing": "events"
     },
     {
       "title": "Portraits and headshots",
-      "text": "Headshots, personal portraits and LinkedIn photos for students, professionals and creators."
+      "text": "Headshots, personal portraits and LinkedIn photos for students, professionals and creators.",
+      "pricing": "portraits"
     },
     {
       "title": "Real estate",
-      "text": "Listing photos and video for homes, Airbnbs, commercial spaces and architecture."
+      "text": "Listing photos and video for homes, Airbnbs, commercial spaces and architecture.",
+      "pricing": "real-estate"
     },
     {
       "title": "Graduations and seniors",
-      "text": "Graduation photos, senior portraits and ceremonies in New Jersey, NYC and the Pacific Northwest."
+      "text": "Graduation photos, senior portraits and ceremonies in New Jersey, NYC and the Pacific Northwest.",
+      "pricing": "graduation"
     },
     {
       "title": "Weddings and engagements",
-      "text": "Engagement sessions through full wedding days, with photo and video coverage."
+      "text": "Engagement sessions through full wedding days, with photo and video coverage.",
+      "pricing": "weddings"
     },
     {
       "title": "Social media content",
-      "text": "Photos and short-form video for Instagram, TikTok and YouTube, for creators and businesses."
+      "text": "Photos and short-form video for Instagram, TikTok and YouTube, for creators and businesses.",
+      "pricing": "social"
     },
     {
       "title": "Product and commercial",
-      "text": "Product, food and commercial photography that shows off your menu, storefront or catalog."
+      "text": "Product, food and commercial photography that shows off your menu, storefront or catalog.",
+      "pricing": "product"
     },
     {
       "title": "Lifestyle and family",
-      "text": "Family, maternity, newborn and pet sessions that stay relaxed from start to finish."
+      "text": "Family, maternity, newborn and pet sessions that stay relaxed from start to finish.",
+      "pricing": "family"
     }
   ],
   "about": {
@@ -162,8 +175,880 @@
       "a": "Events, concerts, portraits and headshots, graduations, real estate, weddings and engagements, social media content, product and commercial work, and family sessions."
     },
     {
+      "q": "How much do you charge?",
+      "a": "Headshots start at $149, portrait and graduation sessions at $249, events at $375 for two hours, and real estate listings at $165. Full packages and add-ons are on the pricing page."
+    },
+    {
       "q": "How do I book a shoot?",
       "a": "Pick a time for a free 30-minute planning call. We'll go over the vision, locations and timing, and I'll send a quote after."
+    }
+  ],
+  "pricing": {
+    "title": "Photography Pricing and Packages | NJ, NYC and Seattle | Mongia Media",
+    "description": "Flat-rate photography packages for events, headshots, graduations, real estate, concerts, weddings, families and businesses in New Jersey, New York City and Seattle. Packages from $149.",
+    "intro": "Straightforward packages for every kind of shoot, with prices on the page so you know where you stand before we talk. The same rates apply in New Jersey, New York City and the Seattle area.",
+    "categories": [
+      {
+        "id": "events",
+        "title": "Events",
+        "service": "Event photography",
+        "gallery": "events",
+        "pitch": "Birthdays, cultural celebrations, galas, school functions, corporate events and launches. Photo first, with video when you want it.",
+        "packages": [
+          {
+            "name": "Essentials",
+            "price": 375,
+            "features": [
+              "2 hours of coverage",
+              "100+ edited photos",
+              "10 preview photos within 24 hours",
+              "Private online gallery in 5 days"
+            ]
+          },
+          {
+            "name": "Signature",
+            "price": 695,
+            "popular": true,
+            "features": [
+              "4 hours of coverage",
+              "225+ edited photos",
+              "20 preview photos within 24 hours",
+              "30-second vertical recap for Instagram or TikTok"
+            ]
+          },
+          {
+            "name": "Full Story",
+            "price": 1295,
+            "features": [
+              "6 hours of photo and video",
+              "350+ edited photos",
+              "60 to 90 second highlight video",
+              "30 preview photos the same night"
+            ]
+          }
+        ],
+        "addons": [
+          [
+            "Extra hour",
+            "$150/hr"
+          ],
+          [
+            "Highlight video, 60 to 90 seconds",
+            "$295"
+          ],
+          [
+            "Vertical recap reel",
+            "$150"
+          ],
+          [
+            "Second photographer",
+            "$95/hr"
+          ],
+          [
+            "On-site headshot station",
+            "$175/hr"
+          ],
+          [
+            "Full gallery in 48 hours",
+            "$125"
+          ],
+          [
+            "Same-night social previews",
+            "$75"
+          ],
+          [
+            "Raw video footage",
+            "$95"
+          ]
+        ]
+      },
+      {
+        "id": "concerts",
+        "title": "Concerts and artists",
+        "service": "Concert photography",
+        "gallery": "concerts",
+        "pitch": "Live shows, tour dates, press photos and promo content for musicians, DJs and performers.",
+        "packages": [
+          {
+            "name": "Show Night",
+            "price": 350,
+            "features": [
+              "Up to 3 hours at one show",
+              "60+ edited photos",
+              "15 photos within 24 hours for socials"
+            ]
+          },
+          {
+            "name": "Show and Reel",
+            "price": 595,
+            "popular": true,
+            "features": [
+              "Up to 3 hours at one show",
+              "80+ edited photos",
+              "30 to 45 second vertical recap reel",
+              "15 photos within 24 hours"
+            ]
+          },
+          {
+            "name": "Artist Day",
+            "price": 995,
+            "features": [
+              "Up to 6 hours: soundcheck, backstage and show",
+              "Press portraits before the show",
+              "120+ edited photos",
+              "60 to 90 second recap film"
+            ]
+          }
+        ],
+        "addons": [
+          [
+            "Press portrait mini session, 30 minutes",
+            "$125"
+          ],
+          [
+            "Extra reel",
+            "$150"
+          ],
+          [
+            "Full gallery in 24 hours",
+            "$100"
+          ],
+          [
+            "Multiple tour dates",
+            "Custom quote"
+          ]
+        ]
+      },
+      {
+        "id": "portraits",
+        "title": "Portraits and headshots",
+        "service": "Headshot and portrait photography",
+        "gallery": "portraits",
+        "pitch": "LinkedIn headshots, personal branding, creator portraits and team headshots at your office.",
+        "packages": [
+          {
+            "name": "Headshot Express",
+            "price": 149,
+            "features": [
+              "20 minutes, 1 look",
+              "3 retouched headshots",
+              "Pick your favorites from a private proof gallery",
+              "Delivered in 3 days"
+            ]
+          },
+          {
+            "name": "Portrait Session",
+            "price": 249,
+            "popular": true,
+            "features": [
+              "45 minutes",
+              "Up to 2 looks, 1 location",
+              "15 retouched photos",
+              "Delivered in 5 days"
+            ]
+          },
+          {
+            "name": "Signature Portrait",
+            "price": 399,
+            "features": [
+              "90 minutes",
+              "Up to 4 looks, 2 locations",
+              "35 retouched photos",
+              "30-second vertical portrait reel"
+            ]
+          },
+          {
+            "name": "Team Headshots",
+            "price": 99,
+            "per": "per person",
+            "features": [
+              "On site at your office, 4 people minimum",
+              "Matching lighting for the whole team",
+              "2 retouched headshots per person",
+              "Delivered in 5 days"
+            ]
+          }
+        ],
+        "addons": [
+          [
+            "Extra retouched photo",
+            "$20"
+          ],
+          [
+            "Extra look",
+            "$40"
+          ],
+          [
+            "Delivery in 24 hours",
+            "$50"
+          ],
+          [
+            "Portrait reel, 30 seconds",
+            "$125"
+          ]
+        ]
+      },
+      {
+        "id": "graduation",
+        "title": "Graduation and seniors",
+        "service": "Graduation photography",
+        "gallery": "graduation",
+        "pitch": "Cap and gown photos at Rutgers and campuses across New Jersey, NYC and Washington, plus senior portraits and ceremony coverage.",
+        "packages": [
+          {
+            "name": "Grad Mini",
+            "price": 149,
+            "features": [
+              "30 minutes, 1 location",
+              "Cap and gown",
+              "15 edited photos"
+            ]
+          },
+          {
+            "name": "Grad Classic",
+            "price": 249,
+            "popular": true,
+            "features": [
+              "60 minutes",
+              "2 outfits: cap and gown plus your own",
+              "Up to 2 campus spots",
+              "40 edited photos"
+            ]
+          },
+          {
+            "name": "Grad and Family",
+            "price": 379,
+            "features": [
+              "90 minutes",
+              "Solo photos plus family groups",
+              "60 edited photos",
+              "30-second vertical grad video"
+            ]
+          },
+          {
+            "name": "Friends Group",
+            "price": 95,
+            "per": "per grad",
+            "features": [
+              "3 or more grads, 90 minutes",
+              "Group photos together",
+              "15 solo edits for each grad"
+            ]
+          }
+        ],
+        "addons": [
+          [
+            "Extra location",
+            "$40"
+          ],
+          [
+            "Champagne or confetti pop setup",
+            "$35"
+          ],
+          [
+            "Grad reel, 30 seconds",
+            "$125"
+          ],
+          [
+            "Ceremony coverage",
+            "$150/hr"
+          ],
+          [
+            "Delivery in 48 hours",
+            "$50"
+          ]
+        ],
+        "note": "Rutgers students get 10% off any graduation package."
+      },
+      {
+        "id": "real-estate",
+        "title": "Real estate",
+        "service": "Real estate photography",
+        "link": "/real-estate-photography/",
+        "pitch": "HDR listing photos, walkthrough video and vertical reels for agents, homeowners and Airbnb hosts. Next-day delivery, MLS-ready files.",
+        "packages": [
+          {
+            "name": "Listing Essentials",
+            "price": 165,
+            "features": [
+              "Up to 1,500 sq ft",
+              "25 HDR photos",
+              "Next-day delivery",
+              "MLS and full-size files"
+            ]
+          },
+          {
+            "name": "Listing Pro",
+            "price": 245,
+            "popular": true,
+            "features": [
+              "Up to 3,000 sq ft",
+              "40 HDR photos",
+              "30-second vertical listing reel",
+              "Next-day delivery"
+            ]
+          },
+          {
+            "name": "Listing Premium",
+            "price": 445,
+            "features": [
+              "Up to 4,500 sq ft",
+              "50 HDR photos",
+              "60 to 90 second walkthrough video",
+              "Vertical reel and 1 virtual twilight"
+            ]
+          }
+        ],
+        "addons": [
+          [
+            "Each extra 1,000 sq ft",
+            "$50"
+          ],
+          [
+            "Walkthrough video",
+            "$175"
+          ],
+          [
+            "Vertical listing reel",
+            "$95"
+          ],
+          [
+            "Virtual staging",
+            "$25/photo"
+          ],
+          [
+            "Virtual twilight",
+            "$25/photo"
+          ],
+          [
+            "Agent headshot at the listing",
+            "$75"
+          ],
+          [
+            "Same-day delivery",
+            "$50"
+          ]
+        ],
+        "note": "Airbnb and rental listings use the same pricing. Agents in Central NJ: ask about a free first listing."
+      },
+      {
+        "id": "social",
+        "title": "Social media content",
+        "service": "Social media content creation",
+        "pitch": "Photos and short-form video for restaurants, shops, contractors, creators and local businesses, sized and ready to post.",
+        "packages": [
+          {
+            "name": "Content Session",
+            "price": 395,
+            "features": [
+              "2-hour shoot at your business",
+              "25 edited photos",
+              "3 edited Reels or TikToks"
+            ]
+          },
+          {
+            "name": "Monthly Starter",
+            "price": 595,
+            "per": "per month",
+            "popular": true,
+            "features": [
+              "1 shoot every month",
+              "20 edited photos",
+              "4 edited Reels or TikToks",
+              "Sized for every platform"
+            ]
+          },
+          {
+            "name": "Monthly Growth",
+            "price": 1095,
+            "per": "per month",
+            "features": [
+              "2 shoots every month",
+              "40 edited photos",
+              "8 edited Reels or TikToks",
+              "Monthly content planning call"
+            ]
+          }
+        ],
+        "addons": [
+          [
+            "Extra edited Reel",
+            "$85"
+          ],
+          [
+            "Captions written for every post",
+            "$95/mo"
+          ],
+          [
+            "Raw footage",
+            "$95"
+          ],
+          [
+            "Delivery in 3 days",
+            "$75"
+          ]
+        ]
+      },
+      {
+        "id": "product",
+        "title": "Product and food",
+        "service": "Product and food photography",
+        "pitch": "Clean ecommerce photos, menu shots and styled lifestyle images for online stores, restaurants and brands.",
+        "packages": [
+          {
+            "name": "Product Starter",
+            "price": 295,
+            "features": [
+              "Up to 10 products",
+              "1 white-background photo each",
+              "Shopify, Amazon and Etsy sizes"
+            ]
+          },
+          {
+            "name": "Menu and Lifestyle",
+            "price": 450,
+            "popular": true,
+            "features": [
+              "2 hours at your restaurant or shop",
+              "30 styled photos",
+              "Food, drinks, space and team"
+            ]
+          },
+          {
+            "name": "Catalog",
+            "price": 795,
+            "features": [
+              "Up to 40 products on white",
+              "10 styled lifestyle photos",
+              "Ecommerce sizes included"
+            ]
+          }
+        ],
+        "addons": [
+          [
+            "Extra product",
+            "$25"
+          ],
+          [
+            "Extra angle per product",
+            "$12"
+          ],
+          [
+            "Short product video, 15 to 30 seconds",
+            "$125"
+          ]
+        ]
+      },
+      {
+        "id": "weddings",
+        "title": "Weddings and engagements",
+        "service": "Wedding photography",
+        "pitch": "Engagement sessions, courthouse weddings and full wedding days, including mehndi, sangeet and multi-day South Asian weddings.",
+        "packages": [
+          {
+            "name": "Engagement Session",
+            "price": 299,
+            "features": [
+              "1 hour, up to 2 locations",
+              "50+ edited photos",
+              "Delivered in 7 days"
+            ]
+          },
+          {
+            "name": "Courthouse or Elopement",
+            "price": 595,
+            "features": [
+              "2 hours",
+              "Ceremony and portraits",
+              "150+ edited photos"
+            ]
+          },
+          {
+            "name": "Wedding Essentials",
+            "price": 1950,
+            "features": [
+              "6 hours of coverage",
+              "450+ edited photos",
+              "50 sneak peeks within 48 hours",
+              "Private online gallery"
+            ]
+          },
+          {
+            "name": "Wedding Full Day",
+            "price": 2950,
+            "popular": true,
+            "features": [
+              "9 hours of coverage",
+              "Engagement session included",
+              "700+ edited photos",
+              "50 sneak peeks within 48 hours"
+            ]
+          }
+        ],
+        "addons": [
+          [
+            "Extra hour",
+            "$200"
+          ],
+          [
+            "Second photographer, 6 hours",
+            "$450"
+          ],
+          [
+            "Highlight film, 3 to 5 minutes",
+            "$1,100"
+          ],
+          [
+            "Mehndi, sangeet or haldi coverage",
+            "$150/hr"
+          ],
+          [
+            "Rehearsal dinner, 2 hours",
+            "$295"
+          ],
+          [
+            "Printed album",
+            "From $395"
+          ]
+        ]
+      },
+      {
+        "id": "family",
+        "title": "Family and lifestyle",
+        "service": "Family photography",
+        "pitch": "Relaxed family, maternity, couples and pet sessions at a park, on the beach or at home.",
+        "packages": [
+          {
+            "name": "Mini Session",
+            "price": 149,
+            "features": [
+              "30 minutes",
+              "Up to 5 people",
+              "15 edited photos"
+            ]
+          },
+          {
+            "name": "Family Session",
+            "price": 249,
+            "popular": true,
+            "features": [
+              "60 minutes",
+              "Up to 8 people",
+              "40 edited photos"
+            ]
+          },
+          {
+            "name": "Extended Family",
+            "price": 375,
+            "features": [
+              "90 minutes",
+              "Up to 15 people",
+              "60 edited photos",
+              "Every grouping you need"
+            ]
+          }
+        ],
+        "addons": [
+          [
+            "Extra edited photo",
+            "$15"
+          ],
+          [
+            "Maternity looks",
+            "$50"
+          ],
+          [
+            "Holiday card design",
+            "$45"
+          ],
+          [
+            "Pets in the photos",
+            "Free"
+          ]
+        ]
+      }
+    ],
+    "notes": [
+      "Every package starts with a free planning call and comes with a private online gallery you can download from and share.",
+      "Travel is included within 40 miles of New Brunswick, NJ or Mukilteo, WA. That covers Central and North Jersey, New York City, Seattle, Everett and Bellevue. Farther out is $0.65 a mile, quoted up front.",
+      "A 25% retainer holds your date. The balance is due on the day of the shoot.",
+      "Personal packages include personal-use rights. Business packages include use in your own marketing and ads.",
+      "Prices are in US dollars, before any sales tax. Need something that isn't listed? Ask and I'll send a custom quote within 24 hours."
+    ],
+    "faq": [
+      {
+        "q": "How much does a photographer cost with Mongia Media?",
+        "a": "Headshots start at $149, portrait and graduation sessions at $249, events at $375 for two hours, and real estate listings at $165. Every package and add-on is listed on this page."
+      },
+      {
+        "q": "Are prices different in New York City or Seattle?",
+        "a": "No. The same packages apply in New Jersey, New York City and the Seattle area. If a location needs paid parking, that is agreed before the shoot and passed through at cost."
+      },
+      {
+        "q": "Can I mix photo and video?",
+        "a": "Yes. Most packages can add a highlight video or vertical reel, and the Full Story event package includes both."
+      },
+      {
+        "q": "How fast do I get my photos?",
+        "a": "Real estate is next day. Headshots take about 3 days, portraits and events about 5. Rush delivery is available on most packages."
+      },
+      {
+        "q": "Do you offer discounts?",
+        "a": "Rutgers students get 10% off graduation packages, team headshots are priced per person, and monthly content plans cost less per photo than one-off sessions."
+      }
+    ]
+  },
+  "pages": [
+    {
+      "slug": "new-jersey-photographer",
+      "title": "New Jersey Photographer and Videographer | Mongia Media, New Brunswick",
+      "description": "Event, headshot, graduation, real estate and concert photography across Central and North Jersey from a New Brunswick photographer. Packages from $149.",
+      "eyebrow": "Based in New Brunswick, NJ",
+      "h1": "New Jersey photographer and videographer",
+      "intro": "Mongia Media is based in New Brunswick and shoots events, headshots, graduations, real estate and concerts across Central and North Jersey. Rick has photographed shows at NJPAC, Rutgers graduations and community events, and works anywhere from Princeton to Hoboken.",
+      "photos": [
+        "02-events/05.jpg",
+        "01-concerts/02.jpg",
+        "04-graduation/14.jpg",
+        "03-portraits/03.jpg",
+        "02-events/01.jpg",
+        "04-graduation/01.jpg"
+      ],
+      "services": [
+        "events",
+        "portraits",
+        "graduation",
+        "real-estate",
+        "concerts",
+        "family"
+      ],
+      "sections": [
+        {
+          "h": "Why people in New Jersey book Mongia Media",
+          "p": [
+            "You get one person who handles photo and video, so your event, launch or listing is covered without hiring two vendors. Prices are posted, previews arrive within a day, and full galleries land in about five days.",
+            "Being based in New Brunswick means no travel fees anywhere in Middlesex, Somerset, Union, Monmouth, Mercer, Essex, Hudson or Morris County, and a quick trip into New York City."
+          ]
+        }
+      ],
+      "towns": [
+        "New Brunswick",
+        "Piscataway",
+        "Edison",
+        "Highland Park",
+        "East Brunswick",
+        "Metuchen",
+        "Somerset",
+        "Princeton",
+        "Woodbridge",
+        "Sayreville",
+        "Old Bridge",
+        "Bridgewater",
+        "Plainfield",
+        "Westfield",
+        "Summit",
+        "Union",
+        "Newark",
+        "Montclair",
+        "Morristown",
+        "Jersey City",
+        "Hoboken",
+        "Red Bank",
+        "Freehold",
+        "Hamilton"
+      ],
+      "faq": [
+        {
+          "q": "How much does a photographer cost in New Jersey?",
+          "a": "With Mongia Media, headshots start at $149, graduation and portrait sessions at $249, events at $375 for two hours, and real estate listings at $165. Every package is on the pricing page."
+        },
+        {
+          "q": "Do you charge travel fees in New Jersey?",
+          "a": "Travel is included within 40 miles of New Brunswick, which covers Central and North Jersey and New York City. Farther out is quoted up front."
+        },
+        {
+          "q": "Do you photograph Rutgers events and graduations?",
+          "a": "Yes. Rick is at Rutgers in New Brunswick and shoots graduation photos, senior portraits, club events and ceremonies on every campus. Rutgers students get 10% off graduation packages."
+        },
+        {
+          "q": "Can you shoot photo and video at the same event?",
+          "a": "Yes. The Full Story event package covers both, and most other packages can add a highlight video or vertical reel."
+        }
+      ]
+    },
+    {
+      "slug": "new-york-city-photographer",
+      "title": "NYC Photographer for Events, Headshots and Concerts | Mongia Media",
+      "description": "Event, concert, headshot and portrait photography across Manhattan, Brooklyn and Queens. Madison Square Garden experience, clear packages from $149.",
+      "eyebrow": "Photographer in New York City",
+      "h1": "New York City event, concert and headshot photographer",
+      "intro": "Event, concert, headshot and street photography across Manhattan, Brooklyn, Queens and the rest of the city. Rick has photographed multiple events at Madison Square Garden with crowds of 10,000+, and shoots in NYC from his base in New Jersey.",
+      "photos": [
+        "01-concerts/03.jpg",
+        "05-street/13.jpg",
+        "02-events/09.jpg",
+        "03-portraits/01.jpg",
+        "05-street/21.jpg",
+        "01-concerts/01.jpg"
+      ],
+      "services": [
+        "events",
+        "concerts",
+        "portraits",
+        "social",
+        "product",
+        "weddings"
+      ],
+      "sections": [
+        {
+          "h": "Built for New York pace",
+          "p": [
+            "Previews arrive within 24 hours so you can post while the event is still trending, and vertical reels come cut and ready for Instagram and TikTok.",
+            "Headshots and portraits are shot on location, at your office, a rooftop or on the street, so you get a New York backdrop without paying for studio time."
+          ]
+        }
+      ],
+      "towns": [
+        "Manhattan",
+        "Midtown",
+        "Lower Manhattan",
+        "Harlem",
+        "Brooklyn",
+        "Williamsburg",
+        "DUMBO",
+        "Queens",
+        "Long Island City",
+        "Astoria",
+        "The Bronx",
+        "Staten Island"
+      ],
+      "faq": [
+        {
+          "q": "How much does a headshot cost in NYC?",
+          "a": "Headshot Express is $149 for 3 retouched headshots, and a full portrait session is $249 for 15 retouched photos. Team headshots at your office are $99 per person."
+        },
+        {
+          "q": "Do you charge extra to shoot in Manhattan?",
+          "a": "No. New York City is inside the included travel area. If a location needs paid parking, that is agreed before the shoot and passed through at cost."
+        },
+        {
+          "q": "Do you shoot concerts at New York venues?",
+          "a": "Yes. Rick has photographed events at Madison Square Garden and covers live shows, artist content and press photos. Venue photo passes are arranged with the artist or promoter."
+        }
+      ]
+    },
+    {
+      "slug": "seattle-photographer",
+      "title": "Seattle and Snohomish County Photographer | Mongia Media, Mukilteo WA",
+      "description": "Event, portrait, graduation and real estate photography in Seattle, Everett, Bellevue and Snohomish County from a Mukilteo photographer. Packages from $149.",
+      "eyebrow": "Based in Mukilteo, WA",
+      "h1": "Seattle and Snohomish County photographer",
+      "intro": "Mongia Media started in Mukilteo in 2022. Rick photographs events, portraits, graduations and real estate across Snohomish and King County, and was the photography partner for the City of Mukilteo's first Diwali celebration in 2026.",
+      "photos": [
+        "02-mukilteo-diwali/04.jpg",
+        "02-mukilteo-diwali/02.jpg",
+        "03-portraits/05.jpg",
+        "04-graduation/17.jpg",
+        "02-mukilteo-diwali/03.jpg",
+        "05-street/08.jpg"
+      ],
+      "services": [
+        "events",
+        "portraits",
+        "graduation",
+        "real-estate",
+        "family",
+        "social"
+      ],
+      "sections": [
+        {
+          "h": "Local to the Pacific Northwest",
+          "p": [
+            "Mongia Media grew up in Mukilteo, and the Seattle area is still home base for half the year. Cultural festivals, city events, family sessions on the waterfront and listing photos from Everett to Bellevue are all part of the regular work.",
+            "Rick splits his time between Washington and New Jersey and books Seattle-area shoots throughout the year. Send your date and you'll hear back the same day."
+          ]
+        }
+      ],
+      "towns": [
+        "Mukilteo",
+        "Everett",
+        "Lynnwood",
+        "Edmonds",
+        "Mill Creek",
+        "Mountlake Terrace",
+        "Bothell",
+        "Woodinville",
+        "Kirkland",
+        "Redmond",
+        "Bellevue",
+        "Seattle",
+        "Shoreline",
+        "Snohomish",
+        "Lake Stevens",
+        "Marysville"
+      ],
+      "faq": [
+        {
+          "q": "How much does a photographer cost in Seattle?",
+          "a": "With Mongia Media, headshots start at $149, portrait and family sessions at $249, events at $375 for two hours, and real estate listings at $165, with the same pricing as New Jersey."
+        },
+        {
+          "q": "Do you travel from Mukilteo to Seattle and the Eastside?",
+          "a": "Yes. Travel is included within 40 miles of Mukilteo, which covers Seattle, Bellevue, Redmond, Kirkland, Everett and most of Snohomish County."
+        },
+        {
+          "q": "Do you photograph South Asian and cultural events in Washington?",
+          "a": "Yes. Mongia Media photographed the City of Mukilteo's first Diwali celebration and regularly covers cultural festivals, family celebrations and community events."
+        }
+      ]
+    },
+    {
+      "slug": "real-estate-photography",
+      "title": "Real Estate Photography in NJ and Seattle | Listings from $165 | Mongia Media",
+      "description": "HDR real estate photos, walkthrough video and listing reels for agents and Airbnb hosts in Central NJ and the Seattle area. Next-day delivery, from $165.",
+      "eyebrow": "For agents, homeowners and Airbnb hosts",
+      "h1": "Real estate photography in New Jersey and Seattle",
+      "intro": "Bright, true-to-life HDR listing photos, walkthrough video and vertical reels that help listings stand out on Zillow, the MLS and Instagram. Flat pricing by square footage, next-day delivery and files sized for every platform.",
+      "photos": [],
+      "services": [
+        "real-estate"
+      ],
+      "showPackages": "real-estate",
+      "sections": [
+        {
+          "h": "How a listing shoot works",
+          "p": [
+            "Book a time that fits your showing schedule. Most homes take about an hour to shoot. Photos are edited by hand, with straight verticals, clean windows and accurate color, and delivered the next day in MLS and full-size versions.",
+            "Need it to sell faster? Add a walkthrough video for the listing page, a vertical reel for social media, virtual staging for empty rooms or a virtual twilight exterior."
+          ]
+        },
+        {
+          "h": "Where I shoot listings",
+          "p": [
+            "In New Jersey: New Brunswick, Edison, Piscataway, East Brunswick, Princeton, Somerset, Woodbridge, Old Bridge and the rest of Middlesex, Somerset and Monmouth County.",
+            "In Washington: Mukilteo, Everett, Lynnwood, Edmonds, Mill Creek, Bothell and Seattle."
+          ]
+        }
+      ],
+      "towns": [],
+      "faq": [
+        {
+          "q": "How much does real estate photography cost?",
+          "a": "Listing Essentials is $165 for up to 1,500 sq ft with 25 HDR photos. Listing Pro is $245 for up to 3,000 sq ft with 40 photos and a vertical reel. Larger homes add $50 per extra 1,000 sq ft."
+        },
+        {
+          "q": "How fast are listing photos delivered?",
+          "a": "Next day as standard. Same-day delivery is $50."
+        },
+        {
+          "q": "Do you photograph Airbnbs and rentals?",
+          "a": "Yes, at the same pricing as listings. Photos are sized for Airbnb, VRBO and Zillow Rentals."
+        },
+        {
+          "q": "Do you offer anything for new agents?",
+          "a": "Agents in Central New Jersey can ask about a free first listing to try the service."
+        }
+      ]
     }
   ]
 }

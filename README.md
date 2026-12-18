@@ -65,3 +65,9 @@ python scripts/build.py
 python -m http.server --directory _site 8000
 ```
 Then open http://localhost:8000.
+
+## Pricing and area pages
+
+- `pricing` in `site.json` holds every package, price and add-on. Change a number there and the pricing page, the "From $X" links, the gallery package blocks and the Google price data all update.
+- Mark one package per category with `"popular": true` to show the Recommended tag.
+- `pages` in `site.json` holds the New Jersey, NYC, Seattle and real estate pages (mongiamedia.com/new-jersey-photographer/ and so on). Each has its own title, intro, photos, towns and FAQ. Copy an entry to add another area.
